@@ -11,7 +11,7 @@ Sem datas: o projeto é mantido em tempo parcial. A ordem é o que importa.
 | Conferência dos links de documentação oficial das tecnologias | Autor |
 | Nova auditoria Lighthouse em produção | Autor |
 | Confirmação da versão do Node no Cloudflare Pages e do endereço do site | Autor |
-| Primeiro commit, envio ao GitHub e criação do projeto no Cloudflare Pages | Autor |
+| Criação do projeto no Cloudflare Pages | Autor |
 
 ## Fase 1: portal estático (em andamento)
 

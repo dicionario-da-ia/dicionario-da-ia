@@ -9,7 +9,7 @@
 - [ ] Definir o endereço do site e atualizar `baseUrl` em `config/site.json`.
 - [ ] Rodar `node scripts/build.mjs`, `node --test` e `node tests/browser-check.mjs` sem erros.
 - [ ] Repetir a auditoria Lighthouse em produção (os números atuais, em [`validation-report.md`](validation-report.md), são do servidor local).
-- [ ] Fazer o primeiro commit e enviar o repositório ao GitHub.
+- [x] Fazer o primeiro commit e enviar o repositório ao GitHub: https://github.com/dicionario-da-ia/dicionario-da-ia
 
 ## Configuração do projeto
 
@@ -27,7 +27,7 @@ Não há comando de instalação: o projeto não tem dependências.
 
 ## Versão do Node
 
-O arquivo `.node-version` pede o Node 22. O projeto usa recursos disponíveis a partir dessa versão e foi desenvolvido e testado localmente no Node 24.
+O arquivo `.node-version` pede o Node 22. O projeto usa recursos disponíveis a partir dessa versão, foi desenvolvido no Node 24 e passa no Node 22 na integração contínua.
 
 **Premissa a confirmar:** que a imagem de build do Cloudflare Pages respeita `.node-version` e oferece o Node 22 ou superior. Confira a documentação vigente do Cloudflare antes de publicar. Se necessário, defina a variável de ambiente `NODE_VERSION` nas configurações do projeto.
 
@@ -62,7 +62,7 @@ chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-s
 
 `.github/workflows/ci.yml` roda a cada envio e a cada pull request: validação, build, testes e verificação de sintaxe. O fluxo não publica nada; a publicação é feita pelo Cloudflare Pages ao detectar mudanças no branch `main`.
 
-**Premissa a confirmar:** as versões `v4` de `actions/checkout` e `actions/setup-node` usadas no fluxo ainda são as correntes.
+O fluxo já rodou com sucesso no repositório oficial, com as versões `v4` de `actions/checkout` e `actions/setup-node`.
 
 ## Voltar atrás
 

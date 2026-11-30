@@ -8,6 +8,8 @@ O site é HTML, CSS e JavaScript puros, gerados por um script Node sem dependên
 
 > **Situação:** versão inicial em desenvolvimento. Os textos de aulas, termos, quizzes, tutoriais e laboratório são **provisórios** e aguardam revisão do autor. O site ainda não foi publicado.
 
+[![CI](https://github.com/dicionario-da-ia/dicionario-da-ia/actions/workflows/ci.yml/badge.svg)](https://github.com/dicionario-da-ia/dicionario-da-ia/actions/workflows/ci.yml)
+
 ## Executar localmente
 
 Requisito único: [Node.js](https://nodejs.org/) 22 ou superior. Não existe etapa de instalação.
@@ -67,7 +69,7 @@ Conteúdo com `status` diferente de `"published"` aparece no site com o rótulo 
 
 ## Contribuir
 
-Correções e sugestões são bem-vindas pelo [GitHub do projeto](https://github.com/dicionario-da-ia). Antes de enviar uma alteração, rode `node scripts/build.mjs` e `node --test`.
+Correções e sugestões são bem-vindas pelo [repositório do projeto](https://github.com/dicionario-da-ia/dicionario-da-ia). Antes de enviar uma alteração, rode `node scripts/build.mjs` e `node --test`.
 
 Regras de conteúdo: português brasileiro, linguagem acessível, sem estatísticas, depoimentos ou referências inventados, e nomes originais das tecnologias preservados.
 

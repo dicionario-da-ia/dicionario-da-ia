@@ -1,6 +1,6 @@
 # Relatório de validação
 
-**Data:** 29/11/2026 · **Ambiente:** Windows 11, Node 24.14.1, Chrome instalado localmente (modo headless).
+**Data:** 29/11/2026 · **Ambiente local:** Windows 11, Node 24.14.1, Chrome instalado localmente (modo headless). **Integração contínua:** GitHub Actions, Ubuntu, Node 22.23.5.
 
 Este relatório registra o que foi **efetivamente executado**, com o resultado observado, e o que **não foi executado**. Nenhum número aqui é estimado.
 
@@ -20,6 +20,14 @@ O projeto **não está integralmente concluído**. Dos 19 critérios de aceite g
 | `node --check` em `assets/js/*.js` | Sem erros (8 arquivos) |
 | `node --check` em `scripts/*.mjs` e `tests/*.mjs` | Sem erros |
 | `node tests/browser-check.mjs` | Saída 0, nenhum problema |
+
+### Integração contínua
+
+O fluxo `.github/workflows/ci.yml` foi executado no GitHub Actions, no repositório oficial, e terminou com sucesso em todas as etapas: validação, build (45 páginas), testes e verificação de sintaxe. Ele rodou em Ubuntu com o Node 22.23.5, a versão pedida por `.node-version`.
+
+Isso confirma que o projeto funciona no Node 22 e em Linux, e que as versões `v4` de `actions/checkout` e `actions/setup-node` estão em uso. **Não confirma** a versão do Node oferecida pelo build do Cloudflare Pages, que é outro ambiente.
+
+A verificação em navegador e a auditoria Lighthouse não fazem parte do fluxo; foram executadas só localmente.
 
 ### O que os 97 testes automatizados cobrem
 
@@ -134,7 +142,7 @@ Os 18 endereços de documentação oficial das tecnologias responderam com suces
 2. **Conteúdo provisório.** Todos os textos de termos, aulas, quizzes, tutoriais e laboratório foram escritos como provisórios e precisam de revisão antes da publicação.
 3. **Botão "Copiar" dos blocos de código.** O caminho de falha foi visto funcionando. O caminho de sucesso não pôde ser confirmado, porque o painel de navegador usado nega acesso à área de transferência. Testar em um navegador comum.
 4. **Endereço do site.** `baseUrl` usa um subdomínio provisório.
-5. **Versão do Node no Cloudflare Pages.** O projeto pede o Node 22, mas só foi executado no Node 24.
+5. **Versão do Node no Cloudflare Pages.** O projeto pede o Node 22 e passou nessa versão no GitHub Actions. Falta confirmar que o build do Cloudflare Pages oferece o Node 22 ou superior.
 6. **Canais oficiais.** Os links de redes sociais não foram verificados.
 
 ### Limitações conhecidas
