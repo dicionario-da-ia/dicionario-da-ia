@@ -549,6 +549,13 @@ dialog.search-dialog[open] {
   border-top: var(--border-thin) solid var(--color-border);
 }
 
+/* Adia o layout das seções fora da tela: a página inicial tem perto de 2 mil elementos.
+   Seção com <dialog> fica de fora, porque o diálogo modal não é desenhado em conteúdo adiado. */
+.section:not(:has(dialog)) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60rem;
+}
+
 /* Rótulo técnico acima dos títulos: "FIG_01 · TÍTULO" */
 .eyebrow {
   display: block;
