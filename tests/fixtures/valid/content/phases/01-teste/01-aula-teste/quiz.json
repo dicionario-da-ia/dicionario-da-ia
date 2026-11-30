@@ -1,0 +1,25 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "Pergunta um?",
+      "options": [
+        "A",
+        "B",
+        "C"
+      ],
+      "answer": 1,
+      "explanation": "Porque B."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Afirmação dois.",
+      "options": [
+        "Verdadeiro",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Porque sim."
+    }
+  ]
+}

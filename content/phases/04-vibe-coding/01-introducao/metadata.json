@@ -1,0 +1,8 @@
+{
+  "description": "O que é Vibe Coding, como é o ciclo de trabalho com um assistente de programação e quais responsabilidades continuam com você.",
+  "durationMinutes": 20,
+  "objectives": ["Explicar o que é Vibe Coding", "Descrever o ciclo pedir, revisar, testar e ajustar", "Reconhecer os riscos de aceitar código sem revisão"],
+  "prerequisites": ["Trilha 03: Engenharia de Prompts"],
+  "provisional": true,
+  "keywords": ["vibe coding", "programação", "assistente de código", "python"]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "boas-praticas",
+    "title": "Boas práticas",
+    "icon": "check",
+    "intro": "Usar bem a IA é saber pedir, conferir e decidir. O resultado continua sendo responsabilidade de quem usa.",
+    "topics": ["Qualidade", "Validação de resultados", "Engenharia de prompts", "Supervisão humana", "Produtividade", "Confiabilidade"],
+    "trackId": "06"
+  },
+  {
+    "id": "seguranca",
+    "title": "Segurança",
+    "icon": "shield",
+    "intro": "Antes de colar um texto em uma ferramenta de IA, vale saber para onde ele vai e quem pode vê-lo.",
+    "topics": ["Privacidade", "LGPD", "Proteção de dados", "Segurança de APIs", "Prevenção de ataques", "Prompt injection", "Proteção de informações sensíveis"],
+    "trackId": "06"
+  },
+  {
+    "id": "etica",
+    "title": "Ética",
+    "icon": "scale",
+    "intro": "Tecnologia não é neutra. Conhecer seus efeitos é parte de usá-la de forma consciente.",
+    "topics": ["Transparência", "Responsabilidade", "Vieses algorítmicos", "Propriedade intelectual", "Integridade acadêmica", "Uso consciente da IA"],
+    "trackId": "07"
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "fluxo-de-agentes",
+    "title": "Fluxo de teste",
+    "description": "Descrição.",
+    "type": "steps",
+    "steps": [
+      {
+        "text": "Primeiro passo.",
+        "highlight": [
+          "pedido"
+        ]
+      },
+      {
+        "text": "Segundo passo.",
+        "highlight": [
+          "modelo",
+          "laco"
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "tokens-teste",
+    "title": "Tokens de teste",
+    "description": "Descrição.",
+    "type": "tokens",
+    "sample": "Olá, inteligência!"
+  }
+]

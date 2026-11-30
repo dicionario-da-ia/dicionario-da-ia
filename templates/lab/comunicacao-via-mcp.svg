@@ -1,0 +1,40 @@
+<svg class="lab-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Diagrama: o modelo pede uma ferramenta ao cliente MCP do aplicativo, que envia a chamada ao servidor MCP; o servidor executa a ferramenta e devolve o resultado.">
+  <g data-part="modelo">
+    <rect x="20" y="30" width="160" height="60"/>
+    <text class="lab-name" x="100" y="65">MODELO</text>
+  </g>
+  <g class="lab-link" data-part="pedido">
+    <path d="M130 90 L130 210"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(130 210) rotate(90)"/>
+  </g>
+  <g class="lab-link" data-part="retorno">
+    <path d="M70 210 L70 90"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(70 90) rotate(-90)"/>
+  </g>
+  <g data-part="cliente">
+    <rect x="20" y="210" width="160" height="60"/>
+    <text class="lab-name" x="100" y="237">CLIENTE MCP</text>
+    <text class="lab-sub" x="100" y="255">dentro do aplicativo</text>
+  </g>
+  <g class="lab-link" data-part="ida">
+    <path d="M180 225 L400 135"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(400 135) rotate(-22)"/>
+  </g>
+  <g class="lab-link" data-part="volta">
+    <path d="M400 165 L180 255"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(180 255) rotate(158)"/>
+  </g>
+  <g data-part="servidor">
+    <rect x="400" y="110" width="180" height="70"/>
+    <text class="lab-name" x="490" y="150">SERVIDOR MCP</text>
+  </g>
+  <g class="lab-link" data-part="executa">
+    <path d="M490 180 L490 236"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(490 236) rotate(90)"/>
+  </g>
+  <g data-part="ferramenta">
+    <rect x="400" y="236" width="180" height="60"/>
+    <text class="lab-name" x="490" y="263">FERRAMENTA</text>
+    <text class="lab-sub" x="490" y="281">ex.: ler arquivos</text>
+  </g>
+</svg>

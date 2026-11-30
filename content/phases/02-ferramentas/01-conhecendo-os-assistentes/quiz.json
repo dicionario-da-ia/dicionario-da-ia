@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "Em qual destas tarefas um assistente de IA exige mais cuidado com a conferência?",
+      "options": [
+        "Reescrever um parágrafo em tom mais formal",
+        "Organizar ideias em tópicos",
+        "Informar datas, números e referências",
+        "Sugerir por onde começar um texto"
+      ],
+      "answer": 2,
+      "explanation": "Fatos, datas, números e referências podem ser inventados pelo modelo. Devem ser conferidos em uma fonte confiável."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "Qual pergunta ajuda a decidir se uma ferramenta é adequada para um texto com dados de outras pessoas?",
+      "options": [
+        "A ferramenta tem um visual moderno?",
+        "Que dados vou inserir e o que a política de privacidade diz sobre eles?",
+        "A ferramenta é a mais comentada do momento?",
+        "A ferramenta responde rápido?"
+      ],
+      "answer": 1,
+      "explanation": "O que você digita é enviado a um serviço. Saber como esses dados são tratados vem antes de qualquer outra consideração."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Um assistente sem acesso à internet conhece acontecimentos posteriores à data em que seu modelo foi treinado.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 1,
+      "explanation": "O modelo aprende com dados até certa data. Sem acesso à internet ou a documentos, ele não tem como conhecer o que veio depois."
+    }
+  ]
+}

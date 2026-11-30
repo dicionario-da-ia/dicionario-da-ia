@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "Qual é a ordem do ciclo de trabalho apresentado na aula?",
+      "options": [
+        "Pedir, aceitar, publicar",
+        "Testar, pedir, revisar, ajustar",
+        "Pedir, revisar, testar, ajustar",
+        "Revisar, ajustar, pedir, testar"
+      ],
+      "answer": 2,
+      "explanation": "Primeiro se descreve o que o programa deve fazer, depois se lê o que foi gerado, executa-se para verificar e pede-se o ajuste necessário."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "Na função de exemplo, o que acontece quando a lista de notas está vazia?",
+      "options": [
+        "O programa é encerrado com erro",
+        "A função devolve zero",
+        "A função devolve a palavra \"vazio\"",
+        "A função pede novas notas"
+      ],
+      "answer": 1,
+      "explanation": "O teste \"if not notas\" identifica a lista vazia e devolve zero, como foi solicitado no pedido."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Se o código gerado funcionou no primeiro teste, ele pode ser considerado livre de erros.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 1,
+      "explanation": "Código que passa em um teste pode falhar em situações que não foram testadas. Quanto mais importante o uso, mais cuidadosa deve ser a revisão."
+    }
+  ]
+}

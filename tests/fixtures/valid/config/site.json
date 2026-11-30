@@ -1,0 +1,26 @@
+{
+  "name": "Site de Teste",
+  "tagline": "Lema de teste.",
+  "eyebrow": "TESTE",
+  "description": "Descrição de teste.",
+  "baseUrl": "https://example.test",
+  "lang": "pt-BR",
+  "nav": [{ "label": "Trilhas", "href": "/#trilhas" }],
+  "links": {
+    "github": "https://example.test/github",
+    "instagram": "https://example.test/instagram",
+    "threads": "https://example.test/threads",
+    "youtube": "https://example.test/youtube",
+    "linkedin": "https://example.test/linkedin",
+    "email": "mailto:teste@example.test"
+  },
+  "author": {
+    "name": "Pessoa Autora",
+    "role": "Cargo",
+    "bio": "Biografia.",
+    "photo": "images/author/vinicius-istofel.webp",
+    "photoAlt": "Retrato."
+  },
+  "licenses": { "code": "MIT", "content": "CC BY 4.0" },
+  "legal": { "privacy": null, "terms": null }
+}

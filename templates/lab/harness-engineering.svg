@@ -1,0 +1,46 @@
+<svg class="lab-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Diagrama: o modelo no centro, cercado pela estrutura de execução, com ferramentas, gestão de contexto, permissões e verificação.">
+  <g data-part="harness">
+    <rect x="20" y="12" width="560" height="296"/>
+    <text class="lab-name" x="300" y="35">HARNESS: A ESTRUTURA EM VOLTA DO MODELO</text>
+  </g>
+  <g data-part="modelo">
+    <rect x="230" y="132" width="140" height="60"/>
+    <text class="lab-name" x="300" y="167">MODELO</text>
+  </g>
+  <g class="lab-link" data-part="ferramentas">
+    <path d="M230 145 L190 110"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(190 110) rotate(-139)"/>
+  </g>
+  <g data-part="ferramentas">
+    <rect x="40" y="56" width="150" height="56"/>
+    <text class="lab-name" x="115" y="81">FERRAMENTAS</text>
+    <text class="lab-sub" x="115" y="99">o que pode usar</text>
+  </g>
+  <g class="lab-link" data-part="contexto">
+    <path d="M370 145 L410 110"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(410 110) rotate(-41)"/>
+  </g>
+  <g data-part="contexto">
+    <rect x="410" y="56" width="150" height="56"/>
+    <text class="lab-name" x="485" y="81">CONTEXTO</text>
+    <text class="lab-sub" x="485" y="99">o que ele vê</text>
+  </g>
+  <g class="lab-link" data-part="permissoes">
+    <path d="M230 180 L190 222"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(190 222) rotate(134)"/>
+  </g>
+  <g data-part="permissoes">
+    <rect x="40" y="222" width="150" height="56"/>
+    <text class="lab-name" x="115" y="247">PERMISSÕES</text>
+    <text class="lab-sub" x="115" y="265">o que exige aprovação</text>
+  </g>
+  <g class="lab-link" data-part="verificacao">
+    <path d="M370 180 L410 222"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(410 222) rotate(46)"/>
+  </g>
+  <g data-part="verificacao">
+    <rect x="410" y="222" width="150" height="56"/>
+    <text class="lab-name" x="485" y="247">VERIFICAÇÃO</text>
+    <text class="lab-sub" x="485" y="265">como se confere</text>
+  </g>
+</svg>

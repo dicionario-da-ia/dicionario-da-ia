@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "O que diferencia um agente de um modelo de linguagem usado sozinho?",
+      "options": [
+        "O agente usa um modelo maior",
+        "O agente funciona sem internet",
+        "O agente decide ações e as executa por meio de ferramentas, observando o resultado",
+        "O agente nunca erra"
+      ],
+      "answer": 2,
+      "explanation": "Um modelo só produz texto. O agente é o sistema em volta dele que transforma decisões em ações e devolve o resultado ao modelo."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "Para que serve o limite de passos no laço de um agente?",
+      "options": [
+        "Para deixar as respostas mais curtas",
+        "Para impedir que o agente fique repetindo ações sem terminar",
+        "Para reduzir o tamanho do modelo",
+        "Para dispensar o uso de ferramentas"
+      ],
+      "answer": 1,
+      "explanation": "Sem condição de parada, um agente pode ficar em círculos, tentando a mesma ação e recebendo o mesmo erro."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Usar um agente é sempre a melhor escolha, mesmo quando a tarefa tem passos fixos e conhecidos.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 1,
+      "explanation": "Agentes custam mais, demoram mais e erram de formas menos previsíveis. Para passos fixos, um programa comum que chama o modelo em um ponto específico costuma ser mais confiável."
+    }
+  ]
+}

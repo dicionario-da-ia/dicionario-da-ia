@@ -1,0 +1,13 @@
+{
+  "categories": [
+    { "id": "fundamentos", "label": "Fundamentos" },
+    { "id": "tecnicas", "label": "Técnicas" }
+  ],
+  "terms": [
+    { "slug": "rag", "term": "RAG", "category": "tecnicas", "simple": "Busca antes de responder.",
+      "technical": "Recuperação mais geração.", "example": "Exemplo de RAG.", "related": ["alucinacao"],
+      "references": [{ "label": "Fonte", "url": "https://example.test/rag" }] },
+    { "slug": "alucinacao", "term": "Alucinação", "category": "fundamentos", "simple": "Resposta inventada.",
+      "technical": "Conteúdo incorreto.", "example": "Exemplo de alucinação.", "related": ["rag"], "references": [] }
+  ]
+}

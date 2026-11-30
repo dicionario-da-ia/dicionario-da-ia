@@ -1,0 +1,32 @@
+    <article class="container section section--page" data-lesson-id="{{id}}">
+      {{{breadcrumbs}}}
+      <header class="section-head">
+        <span class="eyebrow">Trilha {{trackId}} · {{trackTitle}} · {{duration}} min</span>
+        <h1 class="page-title">{{title}}</h1>
+        <p class="lead reading">{{description}}</p>
+        {{{provisional}}}
+      </header>
+      <div class="lesson-layout">
+        <div class="lesson-body reading">
+          <section class="lesson-intro" aria-label="Sobre esta aula">
+            <h2>Objetivos de aprendizagem</h2>
+            {{{objectives}}}
+            <h2>Pré-requisitos</h2>
+            {{{prerequisites}}}
+          </section>
+          <div class="prose">
+{{{content}}}
+          </div>
+        </div>
+        {{{toc}}}
+      </div>
+      {{{quiz}}}
+      <div class="lesson-actions" data-progress data-js>
+        <button class="button" type="button" data-lesson-complete aria-pressed="false">Marcar como concluída</button>
+        <button class="button button--secondary" type="button" data-favorite="lesson:{{id}}" aria-pressed="false">Adicionar aos favoritos</button>
+        <p class="status" data-lesson-status aria-live="polite"></p>
+        <p class="storage-note">O progresso fica salvo neste navegador e não é sincronizado entre dispositivos.</p>
+      </div>
+      <p class="notice storage-warning" data-js>O armazenamento local deste navegador está indisponível, por isso o progresso não pode ser salvo.</p>
+      {{{nav}}}
+    </article>

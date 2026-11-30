@@ -1,0 +1,16 @@
+[
+  { "slug": "videoaulas", "title": "Videoaulas", "format": "videoaula", "status": "coming-soon",
+    "description": "Aulas em vídeo acompanhando as trilhas de aprendizagem." },
+  { "slug": "tutoriais-em-video", "title": "Tutoriais em vídeo", "format": "tutorial-em-video", "status": "coming-soon",
+    "description": "Passo a passo gravado de ferramentas e exemplos práticos." },
+  { "slug": "cursos", "title": "Cursos", "format": "curso", "status": "coming-soon",
+    "description": "Sequências completas de estudo sobre um tema." },
+  { "slug": "apostilas", "title": "Apostilas", "format": "apostila", "status": "coming-soon",
+    "description": "Material de apoio para leitura e uso em sala de aula." },
+  { "slug": "guias", "title": "Guias", "format": "guia", "status": "coming-soon",
+    "description": "Roteiros curtos e objetivos para resolver uma tarefa específica." },
+  { "slug": "artigos", "title": "Artigos", "format": "artigo", "status": "coming-soon",
+    "description": "Textos de aprofundamento sobre conceitos e práticas." },
+  { "slug": "materiais-complementares", "title": "Materiais complementares", "format": "material-complementar", "status": "coming-soon",
+    "description": "Listas de exercícios, modelos de prompt e outros recursos de apoio." }
+]

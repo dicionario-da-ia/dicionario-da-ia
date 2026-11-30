@@ -1,0 +1,30 @@
+<svg class="lab-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Diagrama: um pedido com quatro partes, objetivo, contexto, formato e restrições, leva a uma resposta.">
+  <g data-part="objetivo">
+    <rect x="20" y="16" width="340" height="62"/>
+    <text class="lab-name" x="190" y="44">OBJETIVO</text>
+    <text class="lab-sub" x="190" y="62">Explique a fotossíntese</text>
+  </g>
+  <g data-part="contexto">
+    <rect x="20" y="90" width="340" height="62"/>
+    <text class="lab-name" x="190" y="118">CONTEXTO</text>
+    <text class="lab-sub" x="190" y="136">para alunos do 6º ano</text>
+  </g>
+  <g data-part="formato">
+    <rect x="20" y="164" width="340" height="62"/>
+    <text class="lab-name" x="190" y="192">FORMATO</text>
+    <text class="lab-sub" x="190" y="210">em três parágrafos, com um exemplo</text>
+  </g>
+  <g data-part="restricoes">
+    <rect x="20" y="238" width="340" height="62"/>
+    <text class="lab-name" x="190" y="266">RESTRIÇÕES</text>
+    <text class="lab-sub" x="190" y="284">sem fórmulas nem jargão</text>
+  </g>
+  <g class="lab-link" data-part="envio">
+    <path d="M360 158 L440 158"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(440 158) rotate(0)"/>
+  </g>
+  <g data-part="resposta">
+    <rect x="440" y="118" width="140" height="80"/>
+    <text class="lab-name" x="510" y="163">RESPOSTA</text>
+  </g>
+</svg>

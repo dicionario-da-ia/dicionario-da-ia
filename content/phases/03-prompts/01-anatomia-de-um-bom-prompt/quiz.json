@@ -1,0 +1,30 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "Quais são as quatro partes de um pedido bem construído apresentadas na aula?",
+      "options": [
+        "Saudação, pedido, agradecimento e despedida",
+        "Objetivo, contexto, formato e restrições",
+        "Título, introdução, desenvolvimento e conclusão",
+        "Pergunta, resposta, correção e nota"
+      ],
+      "answer": 1,
+      "explanation": "Objetivo diz o que fazer, contexto diz para quem e em que situação, formato diz como a resposta deve vir e restrições dizem o que evitar."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "No pedido \"Use três parágrafos curtos e inclua um exemplo do cotidiano\", qual parte está sendo definida?",
+      "options": ["Objetivo", "Contexto", "Formato", "Restrições"],
+      "answer": 2,
+      "explanation": "Quantidade de parágrafos e presença de um exemplo descrevem como a resposta deve ser apresentada, ou seja, o formato."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Um prompt bem escrito garante que a resposta esteja correta.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 1,
+      "explanation": "Um bom prompt melhora a resposta, mas fatos, números e citações continuam precisando de conferência."
+    }
+  ]
+}

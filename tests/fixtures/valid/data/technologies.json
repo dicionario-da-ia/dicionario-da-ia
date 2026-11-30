@@ -1,0 +1,31 @@
+{
+  "categories": [
+    {
+      "id": "linguagens",
+      "label": "Linguagens",
+      "icon": "code"
+    }
+  ],
+  "items": [
+    {
+      "slug": "tec-a",
+      "name": "Tec A",
+      "category": "linguagens",
+      "summary": "Resumo.",
+      "uses": [
+        "Uso."
+      ],
+      "docsUrl": "https://example.test/docs"
+    },
+    {
+      "slug": "tec-b",
+      "name": "Tec B",
+      "category": "linguagens",
+      "summary": "Resumo.",
+      "uses": [
+        "Uso."
+      ],
+      "internalUrl": "/#tutoriais"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "description": "As quatro partes de um pedido bem escrito: objetivo, contexto, formato e restrições, com um exemplo antes e depois.",
+  "durationMinutes": 20,
+  "objectives": ["Identificar as quatro partes de um bom prompt", "Reescrever um pedido vago de forma estruturada", "Refinar um prompt a partir da resposta recebida"],
+  "prerequisites": ["Já ter usado algum assistente de IA"],
+  "provisional": true,
+  "keywords": ["prompt", "engenharia de prompts", "contexto", "formato"]
+}

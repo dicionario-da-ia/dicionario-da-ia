@@ -1,0 +1,35 @@
+{
+  "name": "Dicionário da IA",
+  "tagline": "Inteligência Artificial para todos.",
+  "eyebrow": "CONHECIMENTO ABERTO SOBRE INTELIGÊNCIA ARTIFICIAL",
+  "description": "Aprenda, compreenda, explore e desenvolva soluções com Inteligência Artificial. Do letramento digital à construção de aplicações inteligentes, com conhecimento acessível, boas práticas, segurança e ética.",
+  "baseUrl": "https://dicionario-da-ia.pages.dev",
+  "lang": "pt-BR",
+  "nav": [
+    { "label": "Educação", "href": "/#trilhas" },
+    { "label": "Tutoriais", "href": "/#tutoriais" },
+    { "label": "Vibe Coding", "href": "/#trilha-04" },
+    { "label": "Vídeos", "href": "/#videos" },
+    { "label": "Boas Práticas", "href": "/#boas-praticas" },
+    { "label": "Segurança", "href": "/#seguranca" },
+    { "label": "Ética", "href": "/#etica" },
+    { "label": "Sobre", "href": "/#sobre" }
+  ],
+  "links": {
+    "github": "https://github.com/dicionario-da-ia",
+    "instagram": "https://www.instagram.com/dicionariodaia",
+    "threads": "https://www.threads.com/@dicionariodaia",
+    "youtube": "https://www.youtube.com/@Dicion%C3%A1riodaIA",
+    "linkedin": "https://www.linkedin.com/in/vinicius-istofel-oliveira-77a401314",
+    "email": "mailto:dicionariodaia@gmail.com"
+  },
+  "author": {
+    "name": "Vinícius Istofel",
+    "role": "Professor Federal | Analista de Sistemas | Especialista em Inteligência Artificial",
+    "bio": "Analista de sistemas, mestre em Ensino em Ciências e Saúde, especialista em Inteligência Artificial, Data Science e Big Data para Negócios; Inteligência Artificial e Negócios Inteligentes; Inteligência Artificial na Prática; Cibersegurança; e Gestão Pública. É tecnólogo em Processamento de Dados. Atua há 16 anos como professor titular no IFTO, Campus Palmas, lecionando disciplinas de análise de sistemas, banco de dados, desenvolvimento web e editoração eletrônica em cursos técnicos, de ensino médio e superior na área de informática. Também exerce a Coordenação de Tutoria e Mediação Pedagógica da Universidade Aberta do Brasil (UAB/IFTO). Cursa, ainda, pós-graduações lato sensu em Administração de Banco de Dados, Data Mining e Psicologia na Era Digital: Sofrimento Psíquico e Vulnerabilidade.",
+    "photo": "images/author/vinicius-istofel.webp",
+    "photoAlt": "Retrato de Vinícius Istofel, de blazer azul-marinho e camisa branca."
+  },
+  "licenses": { "code": "MIT", "content": "CC BY 4.0" },
+  "legal": { "privacy": null, "terms": null }
+}

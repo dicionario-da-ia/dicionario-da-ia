@@ -1,0 +1,34 @@
+<svg class="lab-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Diagrama: a janela de contexto reúne instruções, histórico, documentos, ferramentas e o pedido, e tudo isso é enviado ao modelo.">
+  <g data-part="janela">
+    <rect x="20" y="12" width="380" height="296"/>
+    <text class="lab-name" x="210" y="35">JANELA DE CONTEXTO</text>
+  </g>
+  <g data-part="instrucoes">
+    <rect x="40" y="48" width="340" height="42"/>
+    <text class="lab-name" x="210" y="74">INSTRUÇÕES</text>
+  </g>
+  <g data-part="historico">
+    <rect x="40" y="98" width="340" height="42"/>
+    <text class="lab-name" x="210" y="124">HISTÓRICO DA CONVERSA</text>
+  </g>
+  <g data-part="documentos">
+    <rect x="40" y="148" width="340" height="42"/>
+    <text class="lab-name" x="210" y="174">DOCUMENTOS RECUPERADOS</text>
+  </g>
+  <g data-part="ferramentas">
+    <rect x="40" y="198" width="340" height="42"/>
+    <text class="lab-name" x="210" y="224">DESCRIÇÃO DAS FERRAMENTAS</text>
+  </g>
+  <g data-part="pedido">
+    <rect x="40" y="248" width="340" height="42"/>
+    <text class="lab-name" x="210" y="274">PEDIDO ATUAL</text>
+  </g>
+  <g class="lab-link" data-part="envio">
+    <path d="M400 160 L460 160"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(460 160) rotate(0)"/>
+  </g>
+  <g data-part="modelo">
+    <rect x="460" y="130" width="120" height="60"/>
+    <text class="lab-name" x="520" y="165">MODELO</text>
+  </g>
+</svg>

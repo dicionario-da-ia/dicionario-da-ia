@@ -1,0 +1,106 @@
+[
+  {
+    "slug": "anatomia-de-um-prompt",
+    "title": "Anatomia de um prompt",
+    "description": "As quatro partes de um pedido bem escrito, uma de cada vez.",
+    "type": "steps",
+    "steps": [
+      { "text": "Objetivo: o que você quer que seja feito. Sem ele, o modelo precisa adivinhar a tarefa.", "highlight": ["objetivo"] },
+      { "text": "Contexto: para quem e em que situação. Ele define o nível de profundidade e o vocabulário da resposta.", "highlight": ["contexto"] },
+      { "text": "Formato: como a resposta deve vir. Parágrafos, lista, tabela, tamanho.", "highlight": ["formato"] },
+      { "text": "Restrições: o que evitar. Tom, termos, limites.", "highlight": ["restricoes"] },
+      { "text": "Com as quatro partes, o pedido leva tudo o que o modelo precisa saber. A resposta tende a ser mais útil, mas continua precisando de conferência.", "highlight": ["objetivo", "contexto", "formato", "restricoes", "envio", "resposta"] }
+    ]
+  },
+  {
+    "slug": "compreensao-de-tokens",
+    "title": "Compreensão de tokens",
+    "description": "Digite um texto e veja como ele pode ser dividido em pedaços antes de chegar a um modelo.",
+    "type": "tokens",
+    "sample": "A inteligência artificial transforma textos em tokens."
+  },
+  {
+    "slug": "fluxo-de-agentes",
+    "title": "Fluxo de funcionamento de agentes",
+    "description": "O laço que todo agente repete: pensar, agir, observar.",
+    "type": "steps",
+    "steps": [
+      { "text": "O pedido chega ao agente e é entregue ao modelo, junto com a descrição das ferramentas disponíveis.", "highlight": ["pedido"] },
+      { "text": "Pensar: o modelo decide o que fazer. Ele pode responder direto ou escolher uma ferramenta.", "highlight": ["modelo"] },
+      { "text": "Agir: o programa executa a ferramenta escolhida, como buscar uma informação ou ler um arquivo.", "highlight": ["ferramenta"] },
+      { "text": "Observar: o resultado da ferramenta é acrescentado ao contexto.", "highlight": ["observacao"] },
+      { "text": "O resultado volta ao modelo, que decide o próximo passo. Esse ciclo pode se repetir várias vezes.", "highlight": ["laco", "modelo"] },
+      { "text": "Quando o modelo considera a tarefa concluída, ou quando o limite de passos é atingido, o agente devolve a resposta.", "highlight": ["resposta"] }
+    ]
+  },
+  {
+    "slug": "arquitetura-rag",
+    "title": "Arquitetura RAG",
+    "description": "Como um sistema busca em documentos antes de responder.",
+    "type": "steps",
+    "steps": [
+      { "text": "Tudo começa com a pergunta de uma pessoa.", "highlight": ["pergunta"] },
+      { "text": "A pergunta é usada para fazer uma busca, em geral por semelhança de significado, e não por palavras exatas.", "highlight": ["busca"] },
+      { "text": "A busca percorre uma base de documentos preparada com antecedência, como manuais, regulamentos ou artigos.", "highlight": ["documentos"] },
+      { "text": "Só os trechos mais relevantes são selecionados. Enviar tudo não caberia no contexto e atrapalharia a resposta.", "highlight": ["trechos"] },
+      { "text": "O modelo recebe a pergunta e os trechos juntos, e é orientado a responder com base neles.", "highlight": ["modelo"] },
+      { "text": "A resposta sai fundamentada nos documentos. Se a busca trouxer trechos ruins, a resposta também será ruim.", "highlight": ["resposta"] }
+    ]
+  },
+  {
+    "slug": "comunicacao-via-mcp",
+    "title": "Comunicação via MCP",
+    "description": "Como um aplicativo de IA descobre e usa uma ferramenta oferecida por um servidor.",
+    "type": "steps",
+    "steps": [
+      { "text": "O aplicativo de IA tem um cliente MCP, que se conecta a um servidor MCP. O servidor é um programa separado, que oferece ferramentas.", "highlight": ["cliente", "servidor"] },
+      { "text": "Ao conectar, o cliente pergunta ao servidor quais ferramentas ele oferece. O servidor responde com o nome e a descrição de cada uma.", "highlight": ["ida", "volta", "ferramenta"] },
+      { "text": "Durante a conversa, o modelo decide usar uma ferramenta e informa ao cliente qual é e com quais dados.", "highlight": ["modelo", "pedido", "cliente"] },
+      { "text": "O cliente envia a chamada ao servidor em uma mensagem de formato padronizado. É esse padrão que permite a qualquer aplicativo compatível falar com qualquer servidor.", "highlight": ["ida", "servidor"] },
+      { "text": "O servidor executa a ferramenta e devolve o resultado ao cliente.", "highlight": ["executa", "ferramenta", "volta"] },
+      { "text": "O resultado volta ao modelo, que continua a resposta. Como o servidor dá ao modelo o poder de agir, vale conectar apenas servidores em que você confia.", "highlight": ["retorno", "modelo"] }
+    ]
+  },
+  {
+    "slug": "orquestracao-multiagentes",
+    "title": "Orquestração multiagentes",
+    "description": "Vários agentes, cada um com uma função, coordenados em uma mesma tarefa.",
+    "type": "steps",
+    "steps": [
+      { "text": "O orquestrador recebe a tarefa, divide em partes e decide qual agente cuida de cada uma.", "highlight": ["orquestrador"] },
+      { "text": "O pesquisador recebe a primeira parte: reunir as informações necessárias.", "highlight": ["tarefa-1", "pesquisador"] },
+      { "text": "O material é repassado ao redator, que escreve o texto com base nele.", "highlight": ["repasse-1", "tarefa-2", "redator"] },
+      { "text": "O texto segue para o revisor, que confere se está correto e completo.", "highlight": ["repasse-2", "tarefa-3", "revisor"] },
+      { "text": "O trabalho revisado vira o resultado final.", "highlight": ["entrega", "resultado"] },
+      { "text": "Cada seta é um ponto em que informação pode se perder e em que tempo e custo aumentam. Mais agentes não garantem resultado melhor: a divisão compensa quando as funções são de fato diferentes.", "highlight": ["tarefa-1", "tarefa-2", "tarefa-3", "repasse-1", "repasse-2", "entrega"] }
+    ]
+  },
+  {
+    "slug": "engenharia-de-contexto",
+    "title": "Engenharia de contexto",
+    "description": "Tudo o que disputa espaço na janela de contexto de um modelo.",
+    "type": "steps",
+    "steps": [
+      { "text": "A janela de contexto é tudo o que o modelo considera de uma vez. Ela tem um limite, medido em tokens.", "highlight": ["janela"] },
+      { "text": "As instruções definem o papel e as regras do sistema. Estão presentes em todas as chamadas.", "highlight": ["instrucoes"] },
+      { "text": "O histórico da conversa cresce a cada mensagem. Em conversas longas, precisa ser resumido ou cortado.", "highlight": ["historico"] },
+      { "text": "Documentos recuperados trazem informação de fora. Só os trechos relevantes devem entrar.", "highlight": ["documentos"] },
+      { "text": "A descrição de cada ferramenta disponível também ocupa espaço, mesmo que a ferramenta não seja usada.", "highlight": ["ferramentas"] },
+      { "text": "Por fim, o pedido atual. Engenharia de contexto é decidir o que entra, em que ordem e o que fica de fora, antes de enviar tudo ao modelo.", "highlight": ["pedido", "envio", "modelo"] }
+    ]
+  },
+  {
+    "slug": "harness-engineering",
+    "title": "Harness Engineering",
+    "description": "A estrutura construída em volta do modelo para que ele consiga trabalhar com segurança.",
+    "type": "steps",
+    "steps": [
+      { "text": "Sozinho, um modelo só produz texto. Ele não executa nada, não lembra de nada e não confere o próprio trabalho.", "highlight": ["modelo"] },
+      { "text": "O harness é a estrutura de execução em volta do modelo. É ela que transforma respostas em trabalho concluído.", "highlight": ["harness"] },
+      { "text": "Ferramentas: o harness define o que o modelo pode usar e executa cada chamada, devolvendo o resultado.", "highlight": ["ferramentas"] },
+      { "text": "Contexto: o harness decide o que o modelo vê a cada passo, incluindo o que resumir e o que descartar.", "highlight": ["contexto"] },
+      { "text": "Permissões: o harness separa o que pode ser feito livremente do que exige aprovação de uma pessoa.", "highlight": ["permissoes"] },
+      { "text": "Verificação: o harness confere o resultado, por exemplo rodando testes, e só encerra a tarefa quando os critérios são atendidos.", "highlight": ["verificacao"] }
+    ]
+  }
+]

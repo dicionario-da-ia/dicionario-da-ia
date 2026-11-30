@@ -1,0 +1,182 @@
+[
+  {
+    "id": "01",
+    "dir": "01-teste",
+    "slug": "trilha-teste",
+    "title": "Trilha teste",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "published",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula-teste",
+            "title": "Aula de Teste",
+            "status": "published"
+          },
+          {
+            "dir": "02-aula-futura",
+            "title": "Aula Futura",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "02",
+    "dir": "02-dois",
+    "slug": "trilha-dois",
+    "title": "Trilha dois",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "coming-soon",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula",
+            "title": "Aula da trilha dois",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "dir": "03-tres",
+    "slug": "trilha-tres",
+    "title": "Trilha tres",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "coming-soon",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula",
+            "title": "Aula da trilha tres",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "04",
+    "dir": "04-quatro",
+    "slug": "trilha-quatro",
+    "title": "Trilha quatro",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "coming-soon",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula",
+            "title": "Aula da trilha quatro",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "05",
+    "dir": "05-cinco",
+    "slug": "trilha-cinco",
+    "title": "Trilha cinco",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "coming-soon",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula",
+            "title": "Aula da trilha cinco",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "06",
+    "dir": "06-seis",
+    "slug": "trilha-seis",
+    "title": "Trilha seis",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "coming-soon",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula",
+            "title": "Aula da trilha seis",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "07",
+    "dir": "07-sete",
+    "slug": "trilha-sete",
+    "title": "Trilha sete",
+    "description": "Descrição da trilha.",
+    "level": "iniciante",
+    "status": "coming-soon",
+    "objectives": [
+      "Objetivo."
+    ],
+    "prerequisites": [],
+    "modules": [
+      {
+        "title": "Módulo",
+        "lessons": [
+          {
+            "dir": "01-aula",
+            "title": "Aula da trilha sete",
+            "status": "coming-soon"
+          }
+        ]
+      }
+    ]
+  }
+]

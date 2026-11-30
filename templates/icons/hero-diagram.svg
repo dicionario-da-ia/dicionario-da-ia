@@ -1,0 +1,18 @@
+<svg class="hero-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 416" role="img" aria-labelledby="hero-diagram-title">
+  <title id="hero-diagram-title">Diagrama: um pedido passa pelo modelo, que consulta contexto e ferramentas antes de responder.</title>
+  <g class="hero-diagram-lines">
+    <path d="M220 64v52M220 160v40M220 200H90v52M220 200h130v52M90 296v32h130M350 296v32H220M220 328v12"/>
+  </g>
+  <g class="hero-diagram-boxes">
+    <rect x="150" y="20" width="140" height="44"/><text x="220" y="47">PEDIDO</text>
+    <rect x="150" y="116" width="140" height="44"/><text x="220" y="143">MODELO</text>
+    <rect x="20" y="252" width="140" height="44"/><text x="90" y="279">CONTEXTO</text>
+    <rect x="280" y="252" width="140" height="44"/><text x="350" y="279">FERRAMENTAS</text>
+    <rect x="150" y="340" width="140" height="44"/><text x="220" y="367">RESPOSTA</text>
+  </g>
+  <g class="hero-diagram-nodes">
+    <circle cx="220" cy="64" r="5"/><circle cx="220" cy="116" r="5"/><circle cx="220" cy="200" r="5"/>
+    <circle cx="90" cy="252" r="5"/><circle cx="350" cy="252" r="5"/><circle cx="220" cy="328" r="5"/>
+  </g>
+  <text class="hero-diagram-caption" x="20" y="408">FIG_01 · COMO UM ASSISTENTE RESPONDE</text>
+</svg>

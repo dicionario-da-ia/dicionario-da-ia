@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Sou iniciante",
+    "description": "Conceitos fundamentais e letramento digital, sem exigir conhecimento técnico.",
+    "icon": "sprout",
+    "trackId": "01"
+  },
+  {
+    "title": "Já utilizo IA",
+    "description": "Ferramentas, produtividade e engenharia de prompts para tirar mais proveito do que você já usa.",
+    "icon": "chat",
+    "trackId": "02"
+  },
+  {
+    "title": "Quero desenvolver aplicações",
+    "description": "Vibe Coding, programação e integração de APIs para construir suas próprias soluções.",
+    "icon": "code",
+    "trackId": "04"
+  },
+  {
+    "title": "Quero me especializar",
+    "description": "Agentes inteligentes, arquiteturas avançadas, segurança e boas práticas.",
+    "icon": "layers",
+    "trackId": "05"
+  }
+]

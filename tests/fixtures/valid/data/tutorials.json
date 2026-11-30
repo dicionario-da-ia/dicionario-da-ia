@@ -1,0 +1,34 @@
+{
+  "categories": [
+    {
+      "id": "basico",
+      "label": "Básico"
+    },
+    {
+      "id": "web",
+      "label": "Web"
+    }
+  ],
+  "items": [
+    {
+      "slug": "tutorial-a",
+      "title": "Tutorial A",
+      "description": "Descrição A.",
+      "technology": "tec-a",
+      "category": "basico",
+      "level": "iniciante",
+      "status": "published",
+      "provisional": true
+    },
+    {
+      "slug": "tutorial-b",
+      "title": "Tutorial B",
+      "description": "Descrição B.",
+      "technology": "tec-b",
+      "category": "web",
+      "level": "avancado",
+      "status": "coming-soon",
+      "provisional": true
+    }
+  ]
+}

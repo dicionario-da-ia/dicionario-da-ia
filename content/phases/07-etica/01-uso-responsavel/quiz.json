@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "Quem responde por um erro em um texto gerado por IA e entregue com o seu nome?",
+      "options": [
+        "A empresa que criou a ferramenta",
+        "Ninguém, pois foi a máquina que escreveu",
+        "Você, que usou a ferramenta e entregou o texto",
+        "A pessoa que recebeu o texto"
+      ],
+      "answer": 2,
+      "explanation": "A responsabilidade pelo resultado é de quem usa. Por isso ler, conferir e corrigir fazem parte do uso."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "De onde vêm os vieses algorítmicos?",
+      "options": [
+        "De defeitos nos equipamentos",
+        "Dos dados produzidos por pessoas, que carregam preconceitos da sociedade",
+        "Da velocidade da internet",
+        "Da intenção do modelo de prejudicar alguém"
+      ],
+      "answer": 1,
+      "explanation": "Modelos aprendem com textos e imagens feitos por pessoas. Os preconceitos presentes nesses dados podem reaparecer nas respostas."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Existe uma regra única, válida em qualquer lugar, sobre quando declarar o uso de IA.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 1,
+      "explanation": "Escolas, empresas e publicações definem as próprias normas. O princípio geral é não enganar ninguém sobre como um conteúdo foi produzido."
+    }
+  ]
+}

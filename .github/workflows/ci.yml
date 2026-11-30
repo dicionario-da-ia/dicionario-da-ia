@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validar, gerar e testar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      # Não há "npm install": o projeto não tem dependências (docs/spec.md ADR-01).
+      - name: Validar conteúdo sem gerar arquivos
+        run: node scripts/build.mjs --check
+
+      - name: Gerar o site
+        run: node scripts/build.mjs
+
+      - name: Testes automatizados
+        run: node --test
+
+      - name: Sintaxe dos scripts de navegador
+        run: for f in assets/js/*.js; do node --check "$f" || exit 1; done
+
+      - name: Sintaxe dos scripts de build
+        run: for f in scripts/*.mjs tests/*.mjs; do node --check "$f" || exit 1; done

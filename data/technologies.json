@@ -1,0 +1,126 @@
+{
+  "categories": [
+    { "id": "linguagens", "label": "Linguagens de programação", "icon": "code" },
+    { "id": "agentes", "label": "Agentes, frameworks e protocolos", "icon": "nodes" },
+    { "id": "modelos", "label": "Modelos e integrações", "icon": "chip" },
+    { "id": "web-mobile", "label": "Desenvolvimento web e mobile", "icon": "devices" },
+    { "id": "bancos", "label": "Bancos de dados", "icon": "database" },
+    { "id": "infraestrutura", "label": "Infraestrutura", "icon": "box" }
+  ],
+  "items": [
+    {
+      "slug": "python", "name": "Python", "category": "linguagens",
+      "summary": "Linguagem de sintaxe simples, a mais usada em ciência de dados e Inteligência Artificial.",
+      "uses": ["Scripts que conversam com modelos de linguagem", "Automação e análise de dados"],
+      "docsUrl": "https://docs.python.org/pt-br/3/"
+    },
+    {
+      "slug": "typescript", "name": "TypeScript", "category": "linguagens",
+      "summary": "JavaScript com tipos, usado para construir aplicações web e serviços com mais segurança.",
+      "uses": ["Aplicações web que integram IA", "Servidores e ferramentas para agentes"],
+      "docsUrl": "https://www.typescriptlang.org/docs/"
+    },
+    {
+      "slug": "mcp", "name": "Model Context Protocol (MCP)", "category": "agentes",
+      "summary": "Protocolo aberto que padroniza como aplicações de IA se conectam a ferramentas e fontes de dados.",
+      "uses": ["Dar a um assistente acesso a arquivos e sistemas", "Reaproveitar a mesma integração em vários aplicativos"],
+      "docsUrl": "https://modelcontextprotocol.io/"
+    },
+    {
+      "slug": "langgraph", "name": "LangGraph", "category": "agentes",
+      "summary": "Biblioteca para descrever agentes como grafos de etapas, com estado e controle de fluxo.",
+      "uses": ["Fluxos com várias etapas e decisões", "Agentes que pausam para aprovação humana"],
+      "docsUrl": "https://langchain-ai.github.io/langgraph/"
+    },
+    {
+      "slug": "claude-agent-sdk", "name": "Claude Agent SDK", "category": "agentes",
+      "summary": "Kit da Anthropic para construir agentes com os modelos Claude, com ferramentas e controle de permissões.",
+      "uses": ["Agentes que leem e editam arquivos", "Automação de tarefas de desenvolvimento"],
+      "docsUrl": "https://code.claude.com/docs/en/agent-sdk/overview"
+    },
+    {
+      "slug": "openai-agents-sdk", "name": "OpenAI Agents SDK", "category": "agentes",
+      "summary": "Kit da OpenAI para criar agentes com ferramentas, repasse de tarefas entre agentes e rastreamento.",
+      "uses": ["Assistentes com várias especialidades", "Fluxos em que um agente delega a outro"],
+      "docsUrl": "https://openai.github.io/openai-agents-python/"
+    },
+    {
+      "slug": "pydantic-ai", "name": "Pydantic AI", "category": "agentes",
+      "summary": "Framework em Python para agentes com respostas validadas por tipos.",
+      "uses": ["Extrair dados estruturados de textos", "Agentes com saída previsível"],
+      "docsUrl": "https://pydantic.dev/docs/ai/overview/"
+    },
+    {
+      "slug": "llamaindex", "name": "LlamaIndex", "category": "agentes",
+      "summary": "Framework para conectar modelos de linguagem aos seus próprios documentos e dados.",
+      "uses": ["Perguntas e respostas sobre documentos", "Aplicações de RAG"],
+      "docsUrl": "https://developers.llamaindex.ai/python/framework/"
+    },
+    {
+      "slug": "ollama", "name": "Ollama", "category": "modelos",
+      "summary": "Ferramenta para executar modelos de linguagem abertos no próprio computador.",
+      "uses": ["Experimentar modelos sem enviar dados para a nuvem", "Desenvolver e testar sem custo por uso"],
+      "docsUrl": "https://docs.ollama.com/"
+    },
+    {
+      "slug": "apis", "name": "APIs", "category": "modelos",
+      "summary": "Interfaces que permitem a um programa pedir algo a outro, como enviar um texto a um modelo e receber a resposta.",
+      "uses": ["Integrar um modelo de linguagem ao seu aplicativo", "Conectar serviços diferentes entre si"],
+      "internalUrl": "/#tutoriais"
+    },
+    {
+      "slug": "react", "name": "React", "category": "web-mobile",
+      "summary": "Biblioteca para construir interfaces a partir de componentes reutilizáveis.",
+      "uses": ["Interfaces de conversa com IA", "Painéis e aplicações web"],
+      "docsUrl": "https://react.dev/"
+    },
+    {
+      "slug": "react-native", "name": "React Native", "category": "web-mobile",
+      "summary": "Permite criar aplicativos para Android e iOS usando React.",
+      "uses": ["Aplicativos móveis com recursos de IA", "Um código para as duas plataformas"],
+      "docsUrl": "https://reactnative.dev/"
+    },
+    {
+      "slug": "expo", "name": "Expo", "category": "web-mobile",
+      "summary": "Conjunto de ferramentas que simplifica criar, testar e publicar aplicativos React Native.",
+      "uses": ["Testar o aplicativo direto no celular", "Publicar nas lojas com menos configuração"],
+      "docsUrl": "https://docs.expo.dev/"
+    },
+    {
+      "slug": "nextjs", "name": "Next.js", "category": "web-mobile",
+      "summary": "Framework baseado em React para aplicações web completas, com páginas e servidor no mesmo projeto.",
+      "uses": ["Aplicações web com chamadas a modelos no servidor", "Sites com páginas geradas sob demanda"],
+      "docsUrl": "https://nextjs.org/docs"
+    },
+    {
+      "slug": "tailwind-css", "name": "Tailwind CSS", "category": "web-mobile",
+      "summary": "Framework de estilos que aplica o visual por meio de classes utilitárias.",
+      "uses": ["Estilizar interfaces rapidamente", "Manter consistência visual em projetos gerados com IA"],
+      "docsUrl": "https://tailwindcss.com/docs"
+    },
+    {
+      "slug": "shadcn-ui", "name": "shadcn/ui", "category": "web-mobile",
+      "summary": "Coleção de componentes de interface acessíveis que você copia para o próprio projeto e adapta.",
+      "uses": ["Formulários, diálogos e menus prontos", "Base visual para aplicações React"],
+      "docsUrl": "https://ui.shadcn.com/docs"
+    },
+    {
+      "slug": "postgresql", "name": "PostgreSQL", "category": "bancos",
+      "summary": "Banco de dados relacional de código aberto, robusto e muito usado em produção.",
+      "uses": ["Guardar dados de aplicações", "Armazenar embeddings com extensões apropriadas"],
+      "docsUrl": "https://www.postgresql.org/docs/"
+    },
+    {
+      "slug": "sqlite", "name": "SQLite", "category": "bancos",
+      "summary": "Banco de dados relacional que vive em um único arquivo, sem servidor.",
+      "uses": ["Protótipos e aplicações locais", "Memória simples para agentes"],
+      "docsUrl": "https://www.sqlite.org/docs.html"
+    },
+    {
+      "slug": "docker", "name": "Docker", "category": "infraestrutura",
+      "summary": "Empacota uma aplicação e suas dependências em contêineres que rodam igual em qualquer máquina.",
+      "uses": ["Reproduzir o mesmo ambiente em qualquer computador", "Isolar a execução de código gerado por IA"],
+      "docsUrl": "https://docs.docker.com/"
+    }
+  ]
+}

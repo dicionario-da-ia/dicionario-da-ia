@@ -1,0 +1,8 @@
+{
+  "description": "A diferença entre um modelo que responde e um agente que age, e o laço simples que existe por trás de todo agente.",
+  "durationMinutes": 25,
+  "objectives": ["Diferenciar um assistente de conversa de um agente", "Descrever o laço pensar, agir e observar", "Explicar por que um agente precisa de condição de parada e de limites"],
+  "prerequisites": ["Trilha 04 ou experiência básica com programação"],
+  "provisional": true,
+  "keywords": ["agentes", "ferramentas", "laço", "automação"]
+}

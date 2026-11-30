@@ -1,0 +1,12 @@
+{
+  "description": "Descrição da aula de teste.",
+  "durationMinutes": 10,
+  "objectives": [
+    "Aprender algo."
+  ],
+  "prerequisites": [],
+  "provisional": true,
+  "keywords": [
+    "teste"
+  ]
+}

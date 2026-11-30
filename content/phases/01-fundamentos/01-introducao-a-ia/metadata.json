@@ -1,0 +1,8 @@
+{
+  "description": "Uma primeira conversa sobre o que é Inteligência Artificial, onde ela já aparece no seu dia e o que ela não é.",
+  "durationMinutes": 15,
+  "objectives": ["Explicar o que é Inteligência Artificial com as próprias palavras", "Citar exemplos de IA no cotidiano", "Diferenciar IA, Machine Learning e IA Generativa"],
+  "prerequisites": [],
+  "provisional": true,
+  "keywords": ["ia", "inteligência artificial", "machine learning", "introdução", "iniciante"]
+}

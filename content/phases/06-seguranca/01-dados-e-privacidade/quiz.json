@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "O que acontece com um texto digitado em um assistente de IA online?",
+      "options": [
+        "Fica apenas no seu aparelho",
+        "É enviado aos servidores do serviço, onde é processado e pode ficar armazenado",
+        "É apagado assim que a resposta aparece, em qualquer serviço",
+        "É publicado automaticamente na internet"
+      ],
+      "answer": 1,
+      "explanation": "O texto sai do seu aparelho. O que acontece depois depende das regras de cada serviço, que estão na política de privacidade."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "Qual destes conteúdos não deve ser enviado a uma ferramenta de IA?",
+      "options": [
+        "Uma dúvida geral sobre um assunto",
+        "Um texto público de um site",
+        "Uma senha ou chave de acesso",
+        "Um rascunho seu que não cita outras pessoas"
+      ],
+      "answer": 2,
+      "explanation": "Senhas, chaves de acesso, documentos, dados bancários e de saúde ficam no grupo do que não se envia."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Trocar os nomes por rótulos como \"Aluno A\" e \"Aluno B\" ajuda a usar um assistente sem expor terceiros.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 0,
+      "explanation": "Muitas tarefas não dependem de saber quem é a pessoa. Remover identificações mantém o texto útil e protege quem é citado."
+    }
+  ]
+}

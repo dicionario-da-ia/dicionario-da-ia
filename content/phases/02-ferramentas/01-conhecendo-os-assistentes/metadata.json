@@ -1,0 +1,8 @@
+{
+  "description": "O que são os assistentes de IA, o que eles fazem bem, onde costumam falhar e como escolher um para cada tarefa.",
+  "durationMinutes": 15,
+  "objectives": ["Descrever o que um assistente de IA faz", "Listar tarefas em que eles ajudam e tarefas em que exigem cuidado", "Aplicar critérios para escolher uma ferramenta"],
+  "prerequisites": ["Noções básicas sobre o que é IA"],
+  "provisional": true,
+  "keywords": ["assistentes", "ferramentas", "chat", "produtividade"]
+}

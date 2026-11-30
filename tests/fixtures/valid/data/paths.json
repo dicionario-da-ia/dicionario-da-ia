@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Caminho 1",
+    "description": "Descrição.",
+    "icon": "code",
+    "trackId": "01"
+  },
+  {
+    "title": "Caminho 2",
+    "description": "Descrição.",
+    "icon": "code",
+    "trackId": "02"
+  },
+  {
+    "title": "Caminho 3",
+    "description": "Descrição.",
+    "icon": "code",
+    "trackId": "03"
+  },
+  {
+    "title": "Caminho 4",
+    "description": "Descrição.",
+    "icon": "code",
+    "trackId": "04"
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "slug": "video-a",
+    "title": "Vídeo A",
+    "description": "Descrição.",
+    "format": "videoaula",
+    "status": "coming-soon"
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "type": "multiple-choice",
+      "prompt": "Qual das alternativas descreve melhor o que é Inteligência Artificial?",
+      "options": [
+        "Um computador que tem consciência e sentimentos",
+        "A área da computação que cria sistemas capazes de realizar tarefas associadas à inteligência humana",
+        "Qualquer programa que funciona pela internet",
+        "Um robô com forma humana"
+      ],
+      "answer": 1,
+      "explanation": "A definição fala de tarefas, como entender textos e reconhecer imagens, e não de consciência, de internet ou de robôs."
+    },
+    {
+      "type": "multiple-choice",
+      "prompt": "Como os três termos se relacionam?",
+      "options": [
+        "IA Generativa contém o Machine Learning, que contém a IA",
+        "São três nomes para a mesma coisa",
+        "A IA é o campo inteiro, o Machine Learning está dentro dela e a IA Generativa é uma parte do Machine Learning",
+        "Não têm relação entre si"
+      ],
+      "answer": 2,
+      "explanation": "A IA é o conjunto maior. O Machine Learning é a forma mais comum de construir IA hoje, e a IA Generativa é o tipo que produz conteúdo novo."
+    },
+    {
+      "type": "true-false",
+      "prompt": "Uma resposta dada com segurança por um assistente de IA pode ser considerada correta sem conferência.",
+      "options": ["Verdadeiro", "Falso"],
+      "answer": 1,
+      "explanation": "Um assistente pode apresentar informação errada com total segurança. Esse fenômeno se chama alucinação, e por isso a conferência continua necessária."
+    }
+  ]
+}

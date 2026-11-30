@@ -1,0 +1,21 @@
+    <article class="container section section--page">
+      {{{breadcrumbs}}}
+      <header class="section-head">
+        <span class="eyebrow">Dicionário de IA · {{category}}</span>
+        <h1 class="page-title">{{term}}</h1>
+      </header>
+      <div class="reading stack">
+        <h2>Em palavras simples</h2>
+        <p class="lead">{{simple}}</p>
+        <h2>Definição técnica</h2>
+        <p>{{technical}}</p>
+        <h2>Exemplo de uso</h2>
+        <p>{{example}}</p>
+        {{{related}}}
+        {{{references}}}
+        <p class="cluster">
+          <a class="button button--secondary" href="/#dicionario">Ver todos os termos</a>
+          <button class="button button--secondary" type="button" data-favorite="term:{{slug}}" data-progress data-js aria-pressed="false">Adicionar aos favoritos</button>
+        </p>
+      </div>
+    </article>

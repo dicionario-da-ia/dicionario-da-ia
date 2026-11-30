@@ -1,0 +1,45 @@
+<svg class="lab-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Diagrama: o pedido chega ao modelo, que escolhe uma ferramenta, observa o resultado e repete até responder.">
+  <g data-part="pedido">
+    <rect x="20" y="130" width="120" height="60"/>
+    <text class="lab-name" x="80" y="165">PEDIDO</text>
+  </g>
+  <g class="lab-link" data-part="pedido">
+    <path d="M140 160 L220 160"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(220 160) rotate(0)"/>
+  </g>
+  <g data-part="modelo">
+    <rect x="220" y="130" width="140" height="60"/>
+    <text class="lab-name" x="290" y="157">MODELO</text>
+    <text class="lab-sub" x="290" y="175">pensar</text>
+  </g>
+  <g class="lab-link" data-part="ferramenta">
+    <path d="M360 145 L440 80"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(440 80) rotate(-39)"/>
+  </g>
+  <g data-part="ferramenta">
+    <rect x="440" y="30" width="140" height="60"/>
+    <text class="lab-name" x="510" y="57">FERRAMENTA</text>
+    <text class="lab-sub" x="510" y="75">agir</text>
+  </g>
+  <g class="lab-link" data-part="observacao">
+    <path d="M510 90 L510 220"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(510 220) rotate(90)"/>
+  </g>
+  <g data-part="observacao">
+    <rect x="440" y="220" width="140" height="60"/>
+    <text class="lab-name" x="510" y="247">RESULTADO</text>
+    <text class="lab-sub" x="510" y="265">observar</text>
+  </g>
+  <g class="lab-link" data-part="laco">
+    <path d="M440 245 L360 180"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(360 180) rotate(-141)"/>
+  </g>
+  <g class="lab-link" data-part="resposta">
+    <path d="M290 190 L290 250"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(290 250) rotate(90)"/>
+  </g>
+  <g data-part="resposta">
+    <rect x="220" y="250" width="140" height="50"/>
+    <text class="lab-name" x="290" y="280">RESPOSTA</text>
+  </g>
+</svg>

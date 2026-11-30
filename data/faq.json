@@ -1,0 +1,30 @@
+[
+  {
+    "question": "O que é o Dicionário da IA?",
+    "answer": "É um portal educacional aberto e gratuito sobre Inteligência Artificial, em português. Reúne um dicionário de termos, trilhas de aprendizagem, tutoriais e simulações, do letramento digital à construção de aplicações. Não exige cadastro."
+  },
+  {
+    "question": "Preciso saber programar para aprender IA?",
+    "answer": "Não. As trilhas de fundamentos, ferramentas e engenharia de prompts não exigem programação. A partir da trilha de Vibe Coding, os conceitos de programação são apresentados aos poucos, para quem quiser avançar."
+  },
+  {
+    "question": "O que é letramento digital?",
+    "answer": "É a capacidade de compreender, avaliar e usar tecnologias digitais de forma crítica e segura. No caso da IA, inclui entender o que esses sistemas fazem, quais são seus limites e quais cuidados o uso exige."
+  },
+  {
+    "question": "O que é Vibe Coding?",
+    "answer": "É uma forma de desenvolver software descrevendo em linguagem natural o que se deseja, enquanto um assistente de IA escreve boa parte do código. A pessoa continua responsável por direcionar, revisar e testar o resultado."
+  },
+  {
+    "question": "Como começar a desenvolver aplicações com IA?",
+    "answer": "Comece pelos fundamentos e pela engenharia de prompts. Depois escolha uma linguagem, como Python ou TypeScript, faça sua primeira chamada a um modelo por meio de uma API e avance para agentes. A trilha de Vibe Coding organiza esse caminho."
+  },
+  {
+    "question": "Como utilizar IA com segurança?",
+    "answer": "Evite inserir dados pessoais ou sigilosos, confira as respostas antes de usá-las, conheça os termos de uso da ferramenta e desconfie de instruções escondidas em documentos e páginas. A trilha de Segurança e Boas Práticas aprofunda cada ponto."
+  },
+  {
+    "question": "Como contribuir com o projeto?",
+    "answer": "O código e o conteúdo são abertos. Você pode sugerir correções, novos termos e melhorias pelo GitHub do projeto, compartilhar os materiais com quem está aprendendo ou escrever para o e-mail oficial."
+  }
+]

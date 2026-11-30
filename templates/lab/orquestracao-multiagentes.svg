@@ -1,0 +1,50 @@
+<svg class="lab-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320" role="img" aria-label="Diagrama: um orquestrador distribui tarefas a três agentes, pesquisador, redator e revisor, que repassam o trabalho entre si até o resultado.">
+  <g data-part="orquestrador">
+    <rect x="210" y="16" width="180" height="60"/>
+    <text class="lab-name" x="300" y="43">ORQUESTRADOR</text>
+    <text class="lab-sub" x="300" y="61">planeja e distribui</text>
+  </g>
+  <g class="lab-link" data-part="tarefa-1">
+    <path d="M250 76 L110 140"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(110 140) rotate(155)"/>
+  </g>
+  <g class="lab-link" data-part="tarefa-2">
+    <path d="M300 76 L300 140"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(300 140) rotate(90)"/>
+  </g>
+  <g class="lab-link" data-part="tarefa-3">
+    <path d="M350 76 L490 140"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(490 140) rotate(25)"/>
+  </g>
+  <g data-part="pesquisador">
+    <rect x="20" y="140" width="170" height="60"/>
+    <text class="lab-name" x="105" y="167">PESQUISADOR</text>
+    <text class="lab-sub" x="105" y="185">busca fontes</text>
+  </g>
+  <g class="lab-link" data-part="repasse-1">
+    <path d="M190 170 L215 170"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(215 170) rotate(0)"/>
+  </g>
+  <g data-part="redator">
+    <rect x="215" y="140" width="170" height="60"/>
+    <text class="lab-name" x="300" y="167">REDATOR</text>
+    <text class="lab-sub" x="300" y="185">escreve</text>
+  </g>
+  <g class="lab-link" data-part="repasse-2">
+    <path d="M385 170 L410 170"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(410 170) rotate(0)"/>
+  </g>
+  <g data-part="revisor">
+    <rect x="410" y="140" width="170" height="60"/>
+    <text class="lab-name" x="495" y="167">REVISOR</text>
+    <text class="lab-sub" x="495" y="185">confere</text>
+  </g>
+  <g class="lab-link" data-part="entrega">
+    <path d="M495 200 L385 270"/>
+    <path class="lab-head" d="M0 0-9-5v10z" transform="translate(385 270) rotate(148)"/>
+  </g>
+  <g data-part="resultado">
+    <rect x="215" y="250" width="170" height="50"/>
+    <text class="lab-name" x="300" y="280">RESULTADO</text>
+  </g>
+</svg>

@@ -1,0 +1,133 @@
+[
+  {
+    "id": "01", "dir": "01-fundamentos", "slug": "fundamentos-da-ia",
+    "title": "Fundamentos da IA e Letramento Digital",
+    "description": "O ponto de partida: o que é Inteligência Artificial, como ela aprende e o que esperar dela no dia a dia.",
+    "level": "iniciante", "status": "published",
+    "objectives": ["Explicar o que é IA com as próprias palavras", "Diferenciar IA, Machine Learning e IA Generativa", "Reconhecer limites e erros comuns dos assistentes"],
+    "prerequisites": [],
+    "modules": [
+      { "title": "Primeiros conceitos", "lessons": [
+        { "dir": "01-introducao-a-ia", "title": "O que é Inteligência Artificial?", "status": "published" },
+        { "dir": "02-ia-generativa", "title": "IA Generativa: máquinas que criam", "status": "coming-soon" },
+        { "dir": "03-como-um-modelo-aprende", "title": "Como um modelo aprende", "status": "coming-soon" }
+      ] },
+      { "title": "Letramento digital", "lessons": [
+        { "dir": "04-lendo-respostas-com-criterio", "title": "Lendo respostas com critério", "status": "coming-soon" },
+        { "dir": "05-limites-e-alucinacoes", "title": "Limites e alucinações", "status": "coming-soon" }
+      ] }
+    ]
+  },
+  {
+    "id": "02", "dir": "02-ferramentas", "slug": "ferramentas-de-ia",
+    "title": "Ferramentas de Inteligência Artificial",
+    "description": "Um panorama dos tipos de ferramenta e de como escolher a mais adequada para cada tarefa.",
+    "level": "iniciante", "status": "published",
+    "objectives": ["Reconhecer os principais tipos de ferramenta de IA", "Escolher uma ferramenta de acordo com a tarefa", "Usar assistentes para estudar e trabalhar com mais critério"],
+    "prerequisites": ["Trilha 01 ou noções básicas sobre IA"],
+    "modules": [
+      { "title": "Panorama", "lessons": [
+        { "dir": "01-conhecendo-os-assistentes", "title": "Conhecendo os assistentes de IA", "status": "published" },
+        { "dir": "02-texto-imagem-audio-e-codigo", "title": "Texto, imagem, áudio e código", "status": "coming-soon" }
+      ] },
+      { "title": "Produtividade", "lessons": [
+        { "dir": "03-estudo-e-pesquisa", "title": "IA para estudo e pesquisa", "status": "coming-soon" },
+        { "dir": "04-escrita-e-revisao", "title": "IA para escrita e revisão", "status": "coming-soon" }
+      ] }
+    ]
+  },
+  {
+    "id": "03", "dir": "03-prompts", "slug": "engenharia-de-prompts",
+    "title": "Engenharia de Prompts",
+    "description": "Como formular pedidos claros, dar contexto e obter respostas mais úteis e previsíveis.",
+    "level": "iniciante", "status": "published",
+    "objectives": ["Estruturar um pedido com objetivo, contexto e formato", "Usar exemplos para orientar a resposta", "Revisar e refinar um prompt de forma iterativa"],
+    "prerequisites": ["Já ter usado algum assistente de IA"],
+    "modules": [
+      { "title": "Fundamentos do pedido", "lessons": [
+        { "dir": "01-anatomia-de-um-bom-prompt", "title": "Anatomia de um bom prompt", "status": "published" },
+        { "dir": "02-contexto-e-exemplos", "title": "Contexto e exemplos", "status": "coming-soon" }
+      ] },
+      { "title": "Técnicas", "lessons": [
+        { "dir": "03-dividindo-tarefas", "title": "Dividindo tarefas em etapas", "status": "coming-soon" },
+        { "dir": "04-formatos-de-saida", "title": "Controlando o formato da resposta", "status": "coming-soon" }
+      ] }
+    ]
+  },
+  {
+    "id": "04", "dir": "04-vibe-coding", "slug": "vibe-coding",
+    "title": "Vibe Coding e Desenvolvimento Assistido por IA",
+    "description": "Construir software conversando com um assistente, sem abrir mão de revisão, testes e boas práticas.",
+    "level": "intermediario", "status": "published",
+    "objectives": ["Descrever uma aplicação de forma que um assistente consiga construí-la", "Revisar e testar código gerado por IA", "Integrar uma API de modelo de linguagem a um programa"],
+    "prerequisites": ["Trilha 03", "Vontade de aprender noções de programação"],
+    "modules": [
+      { "title": "Começando", "lessons": [
+        { "dir": "01-introducao", "title": "O que é Vibe Coding", "status": "published" },
+        { "dir": "02-preparando-o-ambiente", "title": "Preparando o ambiente", "status": "coming-soon" }
+      ] },
+      { "title": "Construindo", "lessons": [
+        { "dir": "03-do-pedido-ao-programa", "title": "Do pedido ao programa", "status": "coming-soon" },
+        { "dir": "04-primeira-chamada-a-uma-api", "title": "Primeira chamada a uma API", "status": "coming-soon" },
+        { "dir": "05-revisar-e-testar", "title": "Revisar e testar o que a IA escreveu", "status": "coming-soon" }
+      ] }
+    ]
+  },
+  {
+    "id": "05", "dir": "05-agentes", "slug": "agentes-e-automacao",
+    "title": "Agentes Inteligentes e Automação",
+    "description": "Do modelo que responde ao sistema que age: ferramentas, protocolos e arquiteturas de agentes.",
+    "level": "avancado", "status": "published",
+    "objectives": ["Explicar o laço de funcionamento de um agente", "Conectar ferramentas a um modelo, inclusive via MCP", "Avaliar quando vale usar um ou vários agentes"],
+    "prerequisites": ["Trilha 04 ou experiência com programação"],
+    "modules": [
+      { "title": "O agente", "lessons": [
+        { "dir": "01-o-que-e-um-agente", "title": "O que é um agente de IA", "status": "published" },
+        { "dir": "02-ferramentas-e-chamadas", "title": "Ferramentas e chamadas de função", "status": "coming-soon" },
+        { "dir": "03-memoria-e-contexto", "title": "Memória e engenharia de contexto", "status": "coming-soon" }
+      ] },
+      { "title": "Arquiteturas", "lessons": [
+        { "dir": "04-rag", "title": "RAG: respondendo com documentos", "status": "coming-soon" },
+        { "dir": "05-mcp", "title": "MCP: conectando ferramentas", "status": "coming-soon" },
+        { "dir": "06-multiagentes", "title": "Sistemas multiagentes", "status": "coming-soon" }
+      ] }
+    ]
+  },
+  {
+    "id": "06", "dir": "06-seguranca", "slug": "seguranca-e-boas-praticas",
+    "title": "Segurança e Boas Práticas",
+    "description": "Como proteger dados e sistemas ao usar e ao construir soluções com IA.",
+    "level": "intermediario", "status": "published",
+    "objectives": ["Decidir o que pode e o que não pode ser enviado a uma ferramenta de IA", "Reconhecer um ataque de prompt injection", "Aplicar supervisão humana e validação de resultados"],
+    "prerequisites": ["Trilha 01"],
+    "modules": [
+      { "title": "Dados", "lessons": [
+        { "dir": "01-dados-e-privacidade", "title": "Dados, privacidade e IA", "status": "published" },
+        { "dir": "02-lgpd-na-pratica", "title": "LGPD na prática", "status": "coming-soon" }
+      ] },
+      { "title": "Ameaças e defesas", "lessons": [
+        { "dir": "03-prompt-injection", "title": "Prompt injection", "status": "coming-soon" },
+        { "dir": "04-chaves-e-apis", "title": "Chaves e segurança de APIs", "status": "coming-soon" },
+        { "dir": "05-validacao-e-supervisao", "title": "Validação de resultados e supervisão humana", "status": "coming-soon" }
+      ] }
+    ]
+  },
+  {
+    "id": "07", "dir": "07-etica", "slug": "etica-e-uso-responsavel",
+    "title": "Ética e Uso Responsável da IA",
+    "description": "Transparência, vieses, autoria e integridade: as perguntas que acompanham qualquer uso de IA.",
+    "level": "iniciante", "status": "published",
+    "objectives": ["Identificar situações em que o uso de IA deve ser declarado", "Reconhecer como vieses aparecem em sistemas de IA", "Refletir sobre autoria e integridade acadêmica"],
+    "prerequisites": [],
+    "modules": [
+      { "title": "Princípios", "lessons": [
+        { "dir": "01-uso-responsavel", "title": "Uso responsável da IA", "status": "published" },
+        { "dir": "02-vieses-algoritmicos", "title": "Vieses algorítmicos", "status": "coming-soon" }
+      ] },
+      { "title": "Autoria e educação", "lessons": [
+        { "dir": "03-propriedade-intelectual", "title": "Propriedade intelectual", "status": "coming-soon" },
+        { "dir": "04-integridade-academica", "title": "Integridade acadêmica", "status": "coming-soon" }
+      ] }
+    ]
+  }
+]

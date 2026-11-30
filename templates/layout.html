@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta name="theme-color" content="#00195e">
+  <meta property="og:type" content="{{ogType}}">
+  <meta property="og:site_name" content="{{siteName}}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:image" content="{{ogImage}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="{{ogImage}}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="{{{asset:css/style.css}}}">
+  <noscript><link rel="stylesheet" href="{{{asset:css/nojs.css}}}"></noscript>
+  <script src="{{{asset:js/data.js}}}" defer></script>
+  <script src="{{{asset:js/common.js}}}" defer></script>
+  <script src="{{{asset:js/search.js}}}" defer></script>
+{{{scripts}}}
+{{{jsonLd}}}
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+{{{header}}}
+  <main id="conteudo">
+{{{main}}}
+  </main>
+{{{footer}}}
+</body>
+</html>

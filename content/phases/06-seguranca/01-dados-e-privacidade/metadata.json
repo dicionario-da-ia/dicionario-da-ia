@@ -1,0 +1,8 @@
+{
+  "description": "O que acontece com o que você digita em uma ferramenta de IA e uma regra prática para decidir o que não enviar.",
+  "durationMinutes": 15,
+  "objectives": ["Explicar para onde vão os dados digitados em um assistente", "Classificar informações em seguras, sensíveis e proibidas de compartilhar", "Aplicar técnicas simples para remover dados pessoais de um texto"],
+  "prerequisites": ["Noções básicas sobre o que é IA"],
+  "provisional": true,
+  "keywords": ["privacidade", "dados pessoais", "lgpd", "segurança"]
+}

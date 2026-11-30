@@ -1,0 +1,15 @@
+/* Carregado só dentro de <noscript>. Sem JavaScript: menu sempre aberto e controles
+   que dependem de script ocultos. Sem cores nem tokens próprios. */
+.site-header .nav-toggle {
+  display: none;
+}
+
+.site-header .search-open + .nav-toggle[aria-expanded] + .site-nav,
+.site-header .nav-toggle[aria-expanded] + .site-nav {
+  display: block;
+}
+
+[data-js],
+.storage-warning {
+  display: none !important;
+}
