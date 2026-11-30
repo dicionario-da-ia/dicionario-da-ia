@@ -152,7 +152,7 @@ Os 18 endereços de documentação oficial das tecnologias responderam com suces
 
 ### Bloqueiam a declaração de conclusão
 
-1. **Desempenho da página inicial oscila em produção.** Três execuções deram 90, 98 e 99; a meta é 95. O custo está em estilo e layout, não em scripts. Não foi investigado qual parte da página pesa mais.
+1. **Desempenho da página inicial depende do tamanho da página.** Três execuções em produção deram 90, 98 e 99; a meta é 95. A causa é o layout de cerca de 1.900 elementos em uma única tarefa. Uma regra de CSS (`content-visibility: auto` nas seções) passou a adiar o layout do que está fora da tela; três novas execuções em produção deram 100, 99 e 98, com tempo de bloqueio de 60, 130 e 150 ms. São seis execuções ao todo, de um único computador: não garantem a meta em toda medição. Não foram conferidos a busca do navegador em seções adiadas nem a barra de rolagem em celular real.
 
 ### Dependem do autor
 
