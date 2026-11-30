@@ -6,7 +6,7 @@ Este relatório registra o que foi **efetivamente executado**, com o resultado o
 
 ## Resultado geral
 
-O projeto **não está integralmente concluído**. Dos 19 critérios de aceite globais do PRD, 17 estão atendidos e 2 atendidos com ressalva. A auditoria Lighthouse foi executada e as quatro categorias atingem a meta de 95 nas quatro páginas auditadas, em servidor local. O que impede a conclusão é o que depende do autor: o conteúdo continua provisório, o site não foi publicado e o desempenho em produção não foi medido.
+O projeto **não está integralmente concluído**. Dos 19 critérios de aceite globais do PRD, 17 estão atendidos e 2 atendidos com ressalva. A auditoria Lighthouse foi executada e as quatro categorias atingem a meta de 95 nas quatro páginas auditadas, em servidor local. O site foi publicado em 29/11/2026 em `https://dicionario-da-ia.dicionariodaia.workers.dev` e a auditoria foi repetida em produção; a página inicial oscilou entre 90 e 99 em desempenho. O que impede a conclusão é o que depende do autor: o conteúdo continua provisório.
 
 ## Testes executados
 
@@ -76,7 +76,24 @@ Métricas da página inicial: primeira pintura com conteúdo em 1,5 s, maior pin
 
 **Ressalvas da medição.**
 
-- Servidor local, sem compressão e sem a rede de distribuição do Cloudflare. Os números de desempenho em produção serão diferentes e precisam ser medidos de novo após a publicação.
+- Servidor local, sem compressão e sem a rede de distribuição do Cloudflare. A medição em produção está na seção seguinte.
+
+### Auditoria Lighthouse em produção
+
+Mesma versão e mesmo modo, em 29/11/2026, contra `https://dicionario-da-ia.dicionariodaia.workers.dev`, a partir de um único computador e uma única rede.
+
+| Página | Desempenho | Acessibilidade | Boas práticas | SEO |
+|---|---|---|---|---|
+| Início | 90, 98 e 99 (três execuções) | 100 | 100 | 100 |
+| Aula (trilha 01) | 98 | 100 | 100 | 100 |
+| Termo (RAG) | 100 | 100 | 100 | 100 |
+| Tutorial (servidor MCP) | 100 | 100 | 100 | 100 |
+
+As demais páginas tiveram uma execução cada. Nenhuma das quatro registrou erro no console, o que indica que a política de segurança não bloqueia nada do próprio site.
+
+Na página inicial, a variação vem do tempo total de bloqueio: 410 ms, 160 ms e 50 ms nas três execuções, com a maior pintura com conteúdo entre 1,1 s e 1,2 s. O trabalho do processador é quase todo de estilo e layout (cerca de 0,8 a 0,9 s com o processador limitado pela emulação); a execução de scripts ficou perto de 35 ms. A execução de 90 fica abaixo da meta de 95.
+
+Também conferido em produção: cabeçalhos de `public/_headers` aplicados; endereço inexistente devolve 404 com a página própria; endereços canônicos, mapa do site e imagem de compartilhamento usam o endereço publicado; build do Cloudflare com Node 22.23.5. O arquivo `_redirects` não tem regras, então não havia redirecionamento a testar.
 - Uma execução por página em cada rodada. A nota de desempenho da página inicial variou entre 95 e 99 nas três rodadas feitas; 95 é exatamente o limite da meta, sem folga.
 - Sugestões não pontuadas como reprovação crítica: CSS e JavaScript não minificados (cerca de 7 KB e 3 KB de economia estimada) e regras de CSS não usadas em cada página, consequência de haver uma única folha de estilo. O projeto não usa minificador por decisão de arquitetura.
 - A categoria nova "Agentic Browsing", fora das quatro metas, marcou 100 na rodada final.
@@ -135,14 +152,14 @@ Os 18 endereços de documentação oficial das tecnologias responderam com suces
 
 ### Bloqueiam a declaração de conclusão
 
-1. **Desempenho em produção não medido.** Os números atuais são do servidor local. A página inicial marcou 95, no limite da meta; repetir a auditoria depois de publicar.
+1. **Desempenho da página inicial oscila em produção.** Três execuções deram 90, 98 e 99; a meta é 95. O custo está em estilo e layout, não em scripts. Não foi investigado qual parte da página pesa mais.
 
 ### Dependem do autor
 
 2. **Conteúdo provisório.** Todos os textos de termos, aulas, quizzes, tutoriais e laboratório foram escritos como provisórios e precisam de revisão antes da publicação.
 3. **Botão "Copiar" dos blocos de código.** O caminho de falha foi visto funcionando. O caminho de sucesso não pôde ser confirmado, porque o painel de navegador usado nega acesso à área de transferência. Testar em um navegador comum.
 4. **Endereço do site.** `baseUrl` usa um subdomínio provisório.
-5. **Versão do Node no Cloudflare Pages.** O projeto pede o Node 22 e passou nessa versão no GitHub Actions. Falta confirmar que o build do Cloudflare Pages oferece o Node 22 ou superior.
+5. **Versão do Node no Cloudflare Pages.** O projeto pede o Node 22 e passou nessa versão no GitHub Actions. Confirmado em 29/11/2026: o build do Cloudflare usou o Node 22.23.5.
 6. **Canais oficiais.** Os links de redes sociais não foram verificados.
 
 ### Limitações conhecidas
