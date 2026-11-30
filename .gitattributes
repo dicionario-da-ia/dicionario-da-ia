@@ -1,0 +1,7 @@
+# Quebras de linha sempre LF, em qualquer sistema: os hashes de assets e das bibliotecas
+# em assets/vendor/ dependem do conteúdo exato dos arquivos.
+* text=auto eol=lf
+
+*.woff2 binary
+*.png binary
+*.webp binary
