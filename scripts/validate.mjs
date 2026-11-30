@@ -1,15 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 
-export const STATUSES = ['published', 'in-development', 'coming-soon'];
-export const LEVELS = ['iniciante', 'intermediario', 'avancado'];
-export const QUIZ_TYPES = ['multiple-choice', 'true-false'];
-export const LAB_TYPES = ['steps', 'tokens'];
-export const FORMATS = ['videoaula', 'tutorial-em-video', 'curso', 'apostila',
+const STATUSES = ['published', 'in-development', 'coming-soon'];
+const LEVELS = ['iniciante', 'intermediario', 'avancado'];
+const QUIZ_TYPES = ['multiple-choice', 'true-false'];
+const LAB_TYPES = ['steps', 'tokens'];
+const FORMATS = ['videoaula', 'tutorial-em-video', 'curso', 'apostila',
   'guia', 'artigo', 'material-complementar'];
-export const URL_PROTOCOLS = ['https:', 'mailto:'];
-export const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const TRACK_COUNT = 7;
+const URL_PROTOCOLS = ['https:', 'mailto:'];
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const TRACK_COUNT = 7;
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OUT_DIR = 'site';
 

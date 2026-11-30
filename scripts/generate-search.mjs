@@ -24,7 +24,7 @@ export function buildSearchIndex(site) {
 }
 
 /** Dados que o navegador precisa para a pesquisa, o progresso e os favoritos. Só conteúdo publicado. */
-export function buildData(site) {
+function buildData(site) {
   return {
     search: buildSearchIndex(site),
     tracks: site.tracks.map((track) => ({

@@ -4,7 +4,7 @@
 const xml = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 
 /** Caminhos de todas as páginas publicadas, na ordem em que aparecem no site. */
-export function publishedPaths(site) {
+function publishedPaths(site) {
   return [
     '/',
     ...site.lessons.map((lesson) => lesson.url),
