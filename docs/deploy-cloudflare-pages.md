@@ -36,10 +36,10 @@ O arquivo `.node-version` pede o Node 22. O projeto usa recursos disponíveis a 
 Todos os endereços absolutos (canônicos, mapa do site, `llms.txt`, imagem de compartilhamento) derivam de um único campo:
 
 ```json
-"baseUrl": "https://dicionario-da-ia.pages.dev"
+"baseUrl": "https://dicionario-da-ia.dicionariodaia.workers.dev"
 ```
 
-O valor atual é **provisório**. O subdomínio `pages.dev` real depende do nome escolhido ao criar o projeto. Depois de criar o projeto, ou ao ligar um domínio próprio, atualize `baseUrl` (sempre `https:`, sem barra no final) e gere o site de novo.
+O projeto foi criado no Cloudflare como **Worker de arquivos estáticos**, e não como Pages: o painel executa `npx wrangler deploy` depois do build, com a configuração de `wrangler.jsonc` (diretório `site`, página 404 e observabilidade desligada). Por isso o endereço é `workers.dev`, e não `pages.dev`. Ao ligar um domínio próprio, atualize `baseUrl` (sempre `https:`, sem barra no final) e gere o site de novo.
 
 ## Cabeçalhos e redirecionamentos
 

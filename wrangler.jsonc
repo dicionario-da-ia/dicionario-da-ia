@@ -1,0 +1,10 @@
+// Publicação no Cloudflare Workers (arquivos estáticos). O build gera `site/`.
+{
+  "name": "dicionario-da-ia",
+  "compatibility_date": "2026-11-27",
+  "observability": { "enabled": false },
+  "assets": {
+    "directory": "site",
+    "not_found_handling": "404-page"
+  }
+}

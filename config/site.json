@@ -3,7 +3,7 @@
   "tagline": "Inteligência Artificial para todos.",
   "eyebrow": "CONHECIMENTO ABERTO SOBRE INTELIGÊNCIA ARTIFICIAL",
   "description": "Aprenda, compreenda, explore e desenvolva soluções com Inteligência Artificial. Do letramento digital à construção de aplicações inteligentes, com conhecimento acessível, boas práticas, segurança e ética.",
-  "baseUrl": "https://dicionario-da-ia.pages.dev",
+  "baseUrl": "https://dicionario-da-ia.dicionariodaia.workers.dev",
   "lang": "pt-BR",
   "nav": [
     { "label": "Educação", "href": "/#trilhas" },
