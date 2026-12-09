@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Perseguição na Galeria</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="game-shell" id="app">
+    <header class="hud" id="hud" aria-label="Painel da partida">
+      <!-- Bloco Esquerdo: Pontos, Recorde e Quatro/Três Quepes de Reserva -->
+      <div class="hud-left">
+        <div class="score-stack" id="hud-score">
+          <div class="score-line">
+            <span class="score-tag">PONTOS:</span>
+            <output class="score-digits" id="score-value" aria-live="off">000.000</output>
+          </div>
+          <div class="hiscore-line">
+            <span class="hiscore-tag">RECORDE:</span>
+            <span class="hiscore-digits" id="hiscore-value">005.000</span>
+          </div>
+        </div>
+
+        <div class="reserves-row" id="hud-reserves" title="Policiais na reserva">
+          <div class="reserves-icons" id="reserves-icons" aria-hidden="true">
+            <!-- Quepe ilustrado 1 -->
+            <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="32" height="23">
+              <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
+              <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
+              <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
+            </svg>
+            <!-- Quepe ilustrado 2 -->
+            <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="32" height="23">
+              <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
+              <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
+              <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
+            </svg>
+            <!-- Quepe ilustrado 3 -->
+            <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="32" height="23">
+              <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
+              <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
+              <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
+              <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
+              <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
+            </svg>
+          </div>
+          <span class="reserves-pill">Reservas: <strong id="reserves-count">3</strong></span>
+        </div>
+      </div>
+
+      <!-- Bloco Central: Cronômetro Analógico Ilustrado + Relógio Digital -->
+      <div class="hud-center" id="hud-time">
+        <svg class="stopwatch-icon" viewBox="0 0 56 62" width="44" height="48" aria-hidden="true">
+          <!-- Argola e botões do cronômetro -->
+          <circle cx="28" cy="6.5" r="4.5" fill="none" stroke="#CFD8E6" stroke-width="2.4" />
+          <rect x="24.5" y="8.5" width="7" height="5" rx="1.5" fill="#B8C4D6" stroke="#151B29" stroke-width="2" />
+          <g transform="translate(43, 15) rotate(38)">
+            <rect x="-2.5" y="-4" width="5" height="6" rx="1.2" fill="#B8C4D6" stroke="#151B29" stroke-width="1.8" />
+          </g>
+          <!-- Corpo metálico -->
+          <circle cx="28" cy="36" r="22.5" fill="#9AA8BD" stroke="#151B29" stroke-width="2.8" />
+          <circle cx="28" cy="36" r="19" fill="#F5F8FC" stroke="#4F5D73" stroke-width="1.8" />
+          <!-- Setor laranja de alerta no mostrador -->
+          <path d="M28 36 L28 19 A17 17 0 0 1 41.5 25.5 Z" fill="rgba(240, 118, 52, 0.38)" />
+          <!-- Marcações de horas -->
+          <g stroke="#263145" stroke-width="1.8" stroke-linecap="round">
+            <line x1="28" y1="19.5" x2="28" y2="22.5" />
+            <line x1="44.5" y1="36" x2="41.5" y2="36" />
+            <line x1="28" y1="52.5" x2="28" y2="49.5" />
+            <line x1="11.5" y1="36" x2="14.5" y2="36" />
+            <line x1="39.5" y1="24.5" x2="37.6" y2="26.4" />
+            <line x1="39.5" y1="47.5" x2="37.6" y2="45.6" />
+            <line x1="16.5" y1="47.5" x2="18.4" y2="45.6" />
+            <line x1="16.5" y1="24.5" x2="18.4" y2="26.4" />
+          </g>
+          <!-- Ponteiro dinâmico -->
+          <line id="stopwatch-hand" x1="28" y1="36" x2="38" y2="25" stroke="#E0552B" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="28" cy="36" r="3" fill="#1D2536" />
+        </svg>
+
+        <div class="time-readout">
+          <span class="time-caption">TEMPO</span>
+          <span class="time-lcd"><span id="time-value">50</span><small class="hud-unit">s</small></span>
+        </div>
+      </div>
+
+      <!-- Bloco Direito: Feedback rápido, Fase/Rodada e Botão Circular Azul de Pausa -->
+      <div class="hud-right">
+        <div class="hud-feedback" id="hud-feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="stage-info" id="hud-round">
+          <span class="stage-round">RODADA <span id="round-value">1</span>:</span>
+          <span class="stage-location">GALERIA CENTRAL</span>
+        </div>
+
+        <button type="button" class="btn-pause-circle" id="btn-pause" aria-label="Pausar jogo" title="Pausar ou continuar (P / Esc)">
+          <svg class="icon-pause" id="icon-pause-svg" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+            <rect x="8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />
+            <rect x="15.8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />
+          </svg>
+          <span class="sr-only" id="btn-pause-label">Pausar</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-area" id="stage-area">
+      <canvas id="game-canvas" aria-label="Cenário ilustrado da loja de departamentos"></canvas>
+
+      <div class="overlay-layer" id="overlay-layer">
+        <!-- Tela Inicial Redesenhada -->
+        <section class="modal-card modal-start" id="screen-start" aria-labelledby="title-start">
+          <div class="crest-illustration" aria-hidden="true">
+            <svg viewBox="0 0 180 74" width="168" height="68">
+              <!-- Escudo dourado art-déco -->
+              <ellipse cx="90" cy="40" rx="66" ry="26" fill="rgba(245, 197, 59, 0.14)" stroke="#D9AE38" stroke-width="2" />
+              <!-- Capacete do Policial à esquerda -->
+              <g transform="translate(56, 38)">
+                <path d="M-15 10 C-15 -11, -7 -21, 0 -21 C7 -21, 15 -11, 15 10 Z" fill="#1D2B4F" stroke="#0E1424" stroke-width="2.8" />
+                <ellipse cx="0" cy="-22" rx="3.2" ry="2" fill="#DCE5F7" stroke="#0E1424" stroke-width="1.6" />
+                <path d="M-19 10 C-8 6, 8 6, 19 10 C12 14, -12 14, -19 10 Z" fill="#141E38" stroke="#0E1424" stroke-width="2.4" />
+                <polygon points="0,-13 2.3,-8.5 7.2,-7.8 3.6,-4.4 4.5,0.4 0,-1.9 -4.5,0.4 -3.6,-4.4 -7.2,-7.8 -2.3,-8.5" fill="#F7CC45" stroke="#7A520A" stroke-width="1" />
+              </g>
+              <!-- Estrela central -->
+              <polygon points="90,14 94,24 105,25 97,32 99,43 90,37.5 81,43 83,32 75,25 86,24" fill="#F8CE46" stroke="#151B29" stroke-width="2.2" stroke-linejoin="round" />
+              <!-- Boina listrada + saco de ouro do Ladrão à direita -->
+              <g transform="translate(124, 41)">
+                <circle cx="4" cy="4" r="13" fill="#E8BA38" stroke="#141821" stroke-width="2.5" />
+                <text x="4" y="8.5" text-anchor="middle" font-size="13" font-weight="900" fill="#6E4B07">$</text>
+                <g transform="translate(-8, -11) rotate(-10)">
+                  <path d="M-13 4 C-13 -6, 13 -6, 13 4 Z" fill="#F4F6FC" stroke="#141821" stroke-width="2.4" />
+                  <rect x="-11" y="-2" width="22" height="3" fill="#1B1F2B" />
+                  <rect x="-14" y="3" width="28" height="3.2" rx="1.5" fill="#1B1F2B" />
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="modal-badge">Brigada da Galeria Central</div>
+          <h1 class="game-title" id="title-start">Perseguição na Galeria</h1>
+          <p class="goal-sentence">
+            Capture o ladrão pelos andares da loja antes que o tempo acabe ou que ele fuja pelo terraço.
+          </p>
+
+          <div class="controls-box" aria-label="Controles do jogo">
+            <h2 class="controls-heading">Comandos da Patrulha</h2>
+            <ul class="controls-list">
+              <li><span class="keys-wrap"><kbd>←</kbd><kbd>→</kbd> <em>ou</em> <kbd>A</kbd><kbd>D</kbd></span><span>Correr pelos corredores</span></li>
+              <li><span class="keys-wrap"><kbd>Espaço</kbd></span><span>Saltar obstáculos baixos</span></li>
+              <li><span class="keys-wrap"><kbd>↓</kbd> <em>ou</em> <kbd>S</kbd></span><span>Agachar / Sair do elevador</span></li>
+              <li><span class="keys-wrap"><kbd>↑</kbd> <em>ou</em> <kbd>W</kbd></span><span>Entrar no elevador aberto</span></li>
+              <li><span class="keys-wrap"><kbd>P</kbd> <em>ou</em> <kbd>Esc</kbd></span><span>Pausar e continuar</span></li>
+            </ul>
+            <p class="touch-hint">Em celulares e tablets, use os controles táteis ao lado do radar inferior.</p>
+          </div>
+
+          <button type="button" class="btn-primary btn-arcade-play" id="btn-start">
+            <span>Jogar</span>
+          </button>
+        </section>
+
+        <!-- Tela de Pausa -->
+        <section class="modal-card modal-compact" id="screen-pause" aria-labelledby="title-pause" hidden>
+          <div class="modal-icon-badge badge-blue" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="34" height="34">
+              <circle cx="18" cy="18" r="16" fill="#2874C8" stroke="#101726" stroke-width="2.5" />
+              <rect x="11.5" y="10" width="4.5" height="16" rx="1.8" fill="#FFFFFF" />
+              <rect x="20" y="10" width="4.5" height="16" rx="1.8" fill="#FFFFFF" />
+            </svg>
+          </div>
+          <div class="round-tag">Patrulha Suspensa</div>
+          <h2 class="modal-title" id="title-pause">Jogo Pausado</h2>
+          <p class="modal-text" id="pause-reason">A perseguição está aguardando o seu retorno.</p>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="btn-resume">Continuar</button>
+            <button type="button" class="btn-secondary" id="btn-restart-pause">Nova Partida</button>
+          </div>
+        </section>
+
+        <!-- Tela de Resultado da Rodada -->
+        <section class="modal-card modal-compact" id="screen-round" aria-labelledby="title-round" hidden>
+          <div class="round-tag" id="round-tag">Resultado da Rodada</div>
+          <h2 class="modal-title" id="title-round">Ladrão Capturado!</h2>
+          <p class="modal-text" id="round-detail"></p>
+          <div class="bonus-box" id="round-bonus-box">
+            <span id="round-bonus-formula"></span>
+            <strong id="round-bonus-total"></strong>
+          </div>
+        </section>
+
+        <!-- Tela de Fim de Jogo -->
+        <section class="modal-card modal-compact" id="screen-gameover" aria-labelledby="title-gameover" hidden>
+          <div class="modal-icon-badge badge-red" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="38" height="38">
+              <circle cx="20" cy="20" r="17.5" fill="#C93B3B" stroke="#121724" stroke-width="2.6" />
+              <path d="M12 23 C12 13, 28 13, 28 23 Z" fill="#1D2A4D" stroke="#101521" stroke-width="2.2" />
+              <rect x="9" y="22" width="22" height="3.5" rx="1.7" fill="#101521" />
+              <circle cx="20" cy="18" r="2.3" fill="#F6C944" />
+            </svg>
+          </div>
+          <div class="round-tag tag-danger">Fim de Patrulha</div>
+          <h2 class="modal-title" id="title-gameover">Fim de Jogo</h2>
+          <p class="modal-text" id="gameover-reason">O ladrão escapou e não há mais reservas.</p>
+
+          <dl class="summary-stats">
+            <div class="summary-item">
+              <dt>Pontuação</dt>
+              <dd id="final-score">0</dd>
+            </div>
+            <div class="summary-item">
+              <dt>Capturas</dt>
+              <dd id="final-captures">0</dd>
+            </div>
+            <div class="summary-item">
+              <dt>Rodada</dt>
+              <dd id="final-round">1</dd>
+            </div>
+          </dl>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="btn-restart">Nova Partida</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Barra Inferior: Controles de Toque Fora do Radar Holográfico Central -->
+    <footer class="bottom-bar" id="bottom-bar" aria-label="Minimapa e controles de toque">
+      <div class="touch-cluster touch-left" id="touch-left" aria-label="Controles de direção">
+        <button type="button" class="touch-btn" id="btn-left" data-control="left" aria-label="Correr para a esquerda">
+          <svg class="touch-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M15.5 5 L7.5 12 L15.5 19 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span class="touch-caption">Esq.</span>
+        </button>
+        <button type="button" class="touch-btn" id="btn-right" data-control="right" aria-label="Correr para a direita">
+          <svg class="touch-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M8.5 5 L16.5 12 L8.5 19 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span class="touch-caption">Dir.</span>
+        </button>
+      </div>
+
+      <div class="minimap-panel" id="minimap-panel">
+        <canvas id="minimap-canvas" width="460" height="68" aria-label="Minimapa do edifício em tempo real"></canvas>
+      </div>
+
+      <div class="touch-cluster touch-right" id="touch-right" aria-label="Controles de ação">
+        <button type="button" class="touch-btn touch-btn-util" id="btn-up" data-control="up" aria-label="Entrar no elevador">
+          <svg class="touch-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M5 15.5 L12 7.5 L19 15.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span class="touch-caption">Elev.</span>
+        </button>
+        <button type="button" class="touch-btn touch-btn-util" id="btn-down" data-control="down" aria-label="Agachar ou sair do elevador">
+          <svg class="touch-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M5 8.5 L12 16.5 L19 8.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+          </svg>
+          <span class="touch-caption">Agachar</span>
+        </button>
+        <button type="button" class="touch-btn touch-btn-jump" id="btn-jump" data-control="jump" aria-label="Saltar">
+          <svg class="touch-svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M12 4 L19 12 H14.5 V19 H9.5 V12 H5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+          </svg>
+          <span class="touch-caption">Saltar</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
