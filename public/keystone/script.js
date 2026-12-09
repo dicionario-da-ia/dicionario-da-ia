@@ -6,7 +6,7 @@
      ========================================================================== */
   const WORLD_WIDTH = 2400;
   const WORLD_HEIGHT = 600;
-  const MIN_VIEW_WORLD_WIDTH = 680;
+  const MIN_VIEW_WORLD_WIDTH = 560;
   const CORRIDOR_MIN_X = 64;
   const CORRIDOR_MAX_X = 2336;
 
@@ -72,6 +72,7 @@
     reservesCount: document.getElementById('reserves-count'),
     roundValue: document.getElementById('round-value'),
     hudFeedback: document.getElementById('hud-feedback'),
+    btnRestartHud: document.getElementById('btn-restart-hud'),
     btnPause: document.getElementById('btn-pause'),
     btnPauseLabel: document.getElementById('btn-pause-label'),
     iconPauseSvg: document.getElementById('icon-pause-svg'),
@@ -436,7 +437,7 @@
     dom.hudTime.classList.toggle('is-urgent', isUrgent);
 
     const isPaused = state.mode === 'paused';
-    dom.btnPauseLabel.textContent = isPaused ? 'Continuar' : 'Pausar';
+    dom.btnPauseLabel.textContent = isPaused ? 'Retomar' : 'Pausa';
     dom.btnPause.setAttribute('aria-label', isPaused ? 'Continuar jogo' : 'Pausar jogo');
     if (dom.iconPauseSvg) {
       dom.iconPauseSvg.innerHTML = isPaused
@@ -1419,11 +1420,45 @@
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Faixas de extensão caso a proporção seja retrato estreito
-    ctx.fillStyle = '#3E4184';
-    ctx.fillRect(0, 0, cssWidth, Math.max(0, offsetY + 2));
-    ctx.fillStyle = '#252B36';
-    ctx.fillRect(0, offsetY + WORLD_HEIGHT * scale - 1, cssWidth, Math.max(0, cssHeight - (offsetY + WORLD_HEIGHT * scale) + 2));
+    // Extensões superior (céu crepuscular estrelado) e inferior (embasamento arquitetônico) no modo retrato
+    if (offsetY > 0) {
+      const topH = offsetY + 2;
+      const topSky = ctx.createLinearGradient(0, 0, 0, topH);
+      topSky.addColorStop(0, '#2F326E');
+      topSky.addColorStop(1, '#4B4E9E');
+      ctx.fillStyle = topSky;
+      ctx.fillRect(0, 0, cssWidth, topH);
+
+      ctx.fillStyle = 'rgba(255, 244, 196, 0.55)';
+      for (let sx = 24; sx < cssWidth; sx += 58) {
+        const sy = 10 + ((sx * 17) % Math.max(12, Math.floor(offsetY - 12)));
+        ctx.beginPath();
+        ctx.arc(sx, sy, (sx % 3 === 0) ? 1.3 : 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const bottomStart = offsetY + WORLD_HEIGHT * scale - 1;
+    const bottomH = cssHeight - bottomStart + 2;
+    if (bottomH > 0) {
+      const baseGrad = ctx.createLinearGradient(0, bottomStart, 0, cssHeight);
+      baseGrad.addColorStop(0, '#363E4D');
+      baseGrad.addColorStop(0.22, '#282F3B');
+      baseGrad.addColorStop(1, '#1B2029');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, bottomStart, cssWidth, bottomH);
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, bottomStart + 6);
+      ctx.lineTo(cssWidth, bottomStart + 6);
+      for (let bx = 32; bx < cssWidth; bx += 64) {
+        ctx.moveTo(bx, bottomStart + 6);
+        ctx.lineTo(bx, cssHeight);
+      }
+      ctx.stroke();
+    }
 
     ctx.save();
     ctx.translate(-state.cameraX * scale, offsetY);
@@ -3574,6 +3609,12 @@
     dom.btnResume.addEventListener('click', resumeGame);
     dom.btnRestartPause.addEventListener('click', startNewGame);
     dom.btnRestart.addEventListener('click', startNewGame);
+    if (dom.btnRestartHud) {
+      dom.btnRestartHud.addEventListener('click', () => {
+        startNewGame();
+        showHudFeedback('Nova partida!', 'is-extra', 1.1);
+      });
+    }
     dom.btnPause.addEventListener('click', togglePause);
 
     const trackedKeys = new Set([

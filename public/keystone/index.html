@@ -10,65 +10,57 @@
 <body>
   <div class="game-shell" id="app">
     <header class="hud" id="hud" aria-label="Painel da partida">
-      <!-- Bloco Esquerdo: Pontos, Recorde e Quatro/Três Quepes de Reserva -->
-      <div class="hud-left">
-        <div class="score-stack" id="hud-score">
-          <div class="score-line">
-            <span class="score-tag">PONTOS:</span>
-            <output class="score-digits" id="score-value" aria-live="off">000.000</output>
-          </div>
-          <div class="hiscore-line">
-            <span class="hiscore-tag">RECORDE:</span>
-            <span class="hiscore-digits" id="hiscore-value">005.000</span>
-          </div>
+      <!-- Pontos e Recorde -->
+      <div class="score-stack" id="hud-score">
+        <div class="score-line">
+          <span class="score-tag">PONTOS:</span>
+          <output class="score-digits" id="score-value" aria-live="off">000.000</output>
         </div>
-
-        <div class="reserves-row" id="hud-reserves" title="Policiais na reserva">
-          <div class="reserves-icons" id="reserves-icons" aria-hidden="true">
-            <!-- Quepe ilustrado 1 -->
-            <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="32" height="23">
-              <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
-              <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
-              <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
-              <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
-              <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
-            </svg>
-            <!-- Quepe ilustrado 2 -->
-            <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="32" height="23">
-              <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
-              <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
-              <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
-              <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
-              <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
-            </svg>
-            <!-- Quepe ilustrado 3 -->
-            <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="32" height="23">
-              <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
-              <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
-              <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
-              <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
-              <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
-            </svg>
-          </div>
-          <span class="reserves-pill">Reservas: <strong id="reserves-count">3</strong></span>
+        <div class="hiscore-line">
+          <span class="hiscore-tag">RECORDE:</span>
+          <span class="hiscore-digits" id="hiscore-value">005.000</span>
         </div>
       </div>
 
-      <!-- Bloco Central: Cronômetro Analógico Ilustrado + Relógio Digital -->
+      <!-- Quepes Ilustrados de Reserva -->
+      <div class="reserves-row" id="hud-reserves" title="Policiais na reserva">
+        <div class="reserves-icons" id="reserves-icons" aria-hidden="true">
+          <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="28" height="20">
+            <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
+            <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
+            <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
+          </svg>
+          <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="28" height="20">
+            <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
+            <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
+            <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
+          </svg>
+          <svg class="reserve-helmet is-active" viewBox="0 0 44 32" width="28" height="20">
+            <path d="M5 18 C4 10, 12 4, 22 4 C32 4, 40 10, 38 18 Z" fill="#235BB5" stroke="#101729" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M8 15 C14 11, 29 11, 36 15 L36 20 L8 20 Z" fill="#183A7A" stroke="#101729" stroke-width="2.2" />
+            <path d="M8 20 C14 25, 31 26, 39 21 C34 18, 15 18, 8 20 Z" fill="#1D2333" stroke="#101729" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M9 19.5 C16 17.5, 29 17.5, 36 19.5" stroke="#F5C53B" stroke-width="1.8" fill="none" />
+            <polygon points="22,6.5 23.6,9.5 27,10 24.5,12.3 25.1,15.6 22,14 18.9,15.6 19.5,12.3 17,10 20.4,9.5" fill="#F8CE46" stroke="#7A5308" stroke-width="0.9" />
+          </svg>
+        </div>
+        <span class="reserves-pill">Reservas: <strong id="reserves-count">3</strong></span>
+      </div>
+
+      <!-- Cronômetro Analógico Ilustrado + Relógio Digital -->
       <div class="hud-center" id="hud-time">
-        <svg class="stopwatch-icon" viewBox="0 0 56 62" width="44" height="48" aria-hidden="true">
-          <!-- Argola e botões do cronômetro -->
+        <svg class="stopwatch-icon" viewBox="0 0 56 62" width="40" height="44" aria-hidden="true">
           <circle cx="28" cy="6.5" r="4.5" fill="none" stroke="#CFD8E6" stroke-width="2.4" />
           <rect x="24.5" y="8.5" width="7" height="5" rx="1.5" fill="#B8C4D6" stroke="#151B29" stroke-width="2" />
           <g transform="translate(43, 15) rotate(38)">
             <rect x="-2.5" y="-4" width="5" height="6" rx="1.2" fill="#B8C4D6" stroke="#151B29" stroke-width="1.8" />
           </g>
-          <!-- Corpo metálico -->
           <circle cx="28" cy="36" r="22.5" fill="#9AA8BD" stroke="#151B29" stroke-width="2.8" />
           <circle cx="28" cy="36" r="19" fill="#F5F8FC" stroke="#4F5D73" stroke-width="1.8" />
-          <!-- Setor laranja de alerta no mostrador -->
           <path d="M28 36 L28 19 A17 17 0 0 1 41.5 25.5 Z" fill="rgba(240, 118, 52, 0.38)" />
-          <!-- Marcações de horas -->
           <g stroke="#263145" stroke-width="1.8" stroke-linecap="round">
             <line x1="28" y1="19.5" x2="28" y2="22.5" />
             <line x1="44.5" y1="36" x2="41.5" y2="36" />
@@ -79,7 +71,6 @@
             <line x1="16.5" y1="47.5" x2="18.4" y2="45.6" />
             <line x1="16.5" y1="24.5" x2="18.4" y2="26.4" />
           </g>
-          <!-- Ponteiro dinâmico -->
           <line id="stopwatch-hand" x1="28" y1="36" x2="38" y2="25" stroke="#E0552B" stroke-width="2.8" stroke-linecap="round" />
           <circle cx="28" cy="36" r="3" fill="#1D2536" />
         </svg>
@@ -90,21 +81,35 @@
         </div>
       </div>
 
-      <!-- Bloco Direito: Feedback rápido, Fase/Rodada e Botão Circular Azul de Pausa -->
-      <div class="hud-right">
+      <!-- Rodada e Avisos Rápidos -->
+      <div class="hud-meta" id="hud-round">
         <div class="hud-feedback" id="hud-feedback" role="status" aria-live="polite" hidden></div>
-
-        <div class="stage-info" id="hud-round">
-          <span class="stage-round">RODADA <span id="round-value">1</span>:</span>
+        <div class="stage-info">
+          <span class="stage-round">RODADA <span id="round-value">1</span></span>
           <span class="stage-location">GALERIA CENTRAL</span>
         </div>
+      </div>
 
-        <button type="button" class="btn-pause-circle" id="btn-pause" aria-label="Pausar jogo" title="Pausar ou continuar (P / Esc)">
-          <svg class="icon-pause" id="icon-pause-svg" viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
-            <rect x="8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />
-            <rect x="15.8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />
-          </svg>
-          <span class="sr-only" id="btn-pause-label">Pausar</span>
+      <!-- Botões de Ação Sempre Visíveis: Recomeçar e Pausa -->
+      <div class="hud-controls" aria-label="Controles da partida">
+        <button type="button" class="btn-hud-action btn-restart-top" id="btn-restart-hud" aria-label="Recomeçar partida" title="Recomeçar partida do início">
+          <span class="btn-action-disc disc-amber" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="18" height="18">
+              <path d="M21 14 A7 7 0 1 1 18.8 8.9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+              <polygon points="21.8,4.8 22.4,11.4 15.8,10.6" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="btn-action-caption">Recomeçar</span>
+        </button>
+
+        <button type="button" class="btn-hud-action btn-pause-top" id="btn-pause" aria-label="Pausar jogo" title="Pausar ou continuar (P / Esc)">
+          <span class="btn-action-disc disc-blue" aria-hidden="true">
+            <svg class="icon-pause" id="icon-pause-svg" viewBox="0 0 28 28" width="18" height="18">
+              <rect x="8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />
+              <rect x="15.8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />
+            </svg>
+          </span>
+          <span class="btn-action-caption" id="btn-pause-label">Pausa</span>
         </button>
       </div>
     </header>
@@ -117,18 +122,14 @@
         <section class="modal-card modal-start" id="screen-start" aria-labelledby="title-start">
           <div class="crest-illustration" aria-hidden="true">
             <svg viewBox="0 0 180 74" width="168" height="68">
-              <!-- Escudo dourado art-déco -->
               <ellipse cx="90" cy="40" rx="66" ry="26" fill="rgba(245, 197, 59, 0.14)" stroke="#D9AE38" stroke-width="2" />
-              <!-- Capacete do Policial à esquerda -->
               <g transform="translate(56, 38)">
                 <path d="M-15 10 C-15 -11, -7 -21, 0 -21 C7 -21, 15 -11, 15 10 Z" fill="#1D2B4F" stroke="#0E1424" stroke-width="2.8" />
                 <ellipse cx="0" cy="-22" rx="3.2" ry="2" fill="#DCE5F7" stroke="#0E1424" stroke-width="1.6" />
                 <path d="M-19 10 C-8 6, 8 6, 19 10 C12 14, -12 14, -19 10 Z" fill="#141E38" stroke="#0E1424" stroke-width="2.4" />
                 <polygon points="0,-13 2.3,-8.5 7.2,-7.8 3.6,-4.4 4.5,0.4 0,-1.9 -4.5,0.4 -3.6,-4.4 -7.2,-7.8 -2.3,-8.5" fill="#F7CC45" stroke="#7A520A" stroke-width="1" />
               </g>
-              <!-- Estrela central -->
               <polygon points="90,14 94,24 105,25 97,32 99,43 90,37.5 81,43 83,32 75,25 86,24" fill="#F8CE46" stroke="#151B29" stroke-width="2.2" stroke-linejoin="round" />
-              <!-- Boina listrada + saco de ouro do Ladrão à direita -->
               <g transform="translate(124, 41)">
                 <circle cx="4" cy="4" r="13" fill="#E8BA38" stroke="#141821" stroke-width="2.5" />
                 <text x="4" y="8.5" text-anchor="middle" font-size="13" font-weight="900" fill="#6E4B07">$</text>
