@@ -374,6 +374,16 @@ button:focus-visible {
   color: #181305;
 }
 
+.disc-green {
+  background: radial-gradient(circle at 35% 25%, #75F0A0 0%, #27A857 58%, #166B34 100%);
+  color: #FFFFFF;
+}
+
+.disc-muted {
+  background: radial-gradient(circle at 35% 25%, #9AA4B8 0%, #5B6478 58%, #3A4150 100%);
+  color: #E2E7F2;
+}
+
 .btn-action-caption {
   font-size: 0.62rem;
   font-weight: 900;
@@ -975,21 +985,21 @@ body.touch-enabled .touch-cluster {
   }
 
   .hud-controls {
-    gap: 6px;
+    gap: 5px;
   }
 
   .btn-action-disc {
-    width: 33px;
-    height: 33px;
+    width: 30px;
+    height: 30px;
   }
 
   .btn-action-disc svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
   }
 
   .btn-action-caption {
-    font-size: 0.56rem;
+    font-size: 0.52rem;
   }
 
   .reserves-row {
@@ -1102,12 +1112,17 @@ body.touch-enabled .touch-cluster {
   }
 
   .btn-action-disc {
-    width: 30px;
-    height: 30px;
+    width: 27px;
+    height: 27px;
+  }
+
+  .btn-action-disc svg {
+    width: 14px;
+    height: 14px;
   }
 
   .btn-action-caption {
-    font-size: 0.52rem;
+    font-size: 0.48rem;
   }
 
   .stage-location {
@@ -1125,40 +1140,81 @@ body.touch-enabled .touch-cluster {
   }
 }
 
-/* Celulares na horizontal com pouca altura: barra única enxuta */
-@media (max-height: 480px) {
+/* Celulares na horizontal (modo paisagem): barras ultra-enxutas para maximizar o cenário */
+@media (max-height: 580px) and (orientation: landscape), (max-height: 480px) {
   .hud {
     grid-template-columns: auto auto minmax(0, 1fr) auto auto;
     grid-template-areas: "score reserves time meta controls";
-    padding: 3px 10px;
+    column-gap: 8px;
     row-gap: 0;
+    padding: 2px 10px;
+    padding-top: max(2px, env(safe-area-inset-top));
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    border-bottom-width: 2px;
   }
 
   .score-tag,
   .score-digits {
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   .hiscore-line {
     display: none;
   }
 
+  .reserves-row {
+    padding: 2px 6px;
+    gap: 4px;
+  }
+
+  .reserve-helmet {
+    width: 19px;
+    height: 14px;
+  }
+
+  .reserves-pill {
+    font-size: 0.62rem;
+  }
+
+  .hud-center {
+    padding: 1px 8px 1px 6px;
+    gap: 4px;
+  }
+
   .stopwatch-icon {
-    width: 26px;
-    height: 28px;
+    width: 23px;
+    height: 25px;
+  }
+
+  .time-caption {
+    font-size: 0.52rem;
   }
 
   .time-lcd {
-    font-size: 1.12rem;
+    font-size: 1.05rem;
+  }
+
+  .stage-round {
+    font-size: 0.78rem;
   }
 
   .stage-location {
     display: none;
   }
 
+  .hud-controls {
+    gap: 6px;
+  }
+
   .btn-action-disc {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .btn-action-disc svg {
+    width: 14px;
+    height: 14px;
   }
 
   .btn-action-caption {
@@ -1168,33 +1224,57 @@ body.touch-enabled .touch-cluster {
   .bottom-bar {
     grid-template-columns: 1fr auto 1fr;
     grid-template-rows: auto;
-    padding: 4px 10px;
-    padding-bottom: max(4px, env(safe-area-inset-bottom));
+    gap: 8px;
+    padding: 3px 10px;
+    padding-bottom: max(3px, env(safe-area-inset-bottom));
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+    border-top-width: 2px;
   }
 
   .minimap-panel {
     grid-column: 2;
     grid-row: 1;
+    padding: 2px;
   }
 
   .touch-left {
     grid-column: 1;
     grid-row: 1;
+    gap: 6px;
   }
 
   .touch-right {
     grid-column: 3;
     grid-row: 1;
+    gap: 6px;
   }
 
   #minimap-canvas {
-    width: min(290px, 38vw);
+    width: min(230px, 30vw);
   }
 
   .touch-btn {
-    min-width: 46px;
-    height: 40px;
-    padding: 2px 6px;
+    flex-direction: row;
+    gap: 4px;
+    min-width: 52px;
+    height: 33px;
+    padding: 2px 8px;
+    border-radius: 9px;
+  }
+
+  .touch-btn-jump {
+    min-width: 62px;
+  }
+
+  .touch-svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .touch-caption {
+    margin-top: 0;
+    font-size: 0.6rem;
   }
 
   .modal-card {

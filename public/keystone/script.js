@@ -36,15 +36,17 @@
   const PATROL_MIN_X = 455;
   const PATROL_MAX_X = 1945;
 
-  // Parâmetros físicos do policial
+  // Parâmetros físicos e escala ampliada do policial e objetos (melhor leitura visual no mobile)
+  const CHAR_SCALE = 1.44;
+  const OBJ_SCALE = 1.32;
   const COP_SPEED = 228;
   const COP_CROUCH_SPEED = 148;
-  const JUMP_VELOCITY = -348;
-  const GRAVITY = 1220;
-  const COP_STAND_WIDTH = 20;
-  const COP_STAND_HEIGHT = 52;
-  const COP_CROUCH_WIDTH = 24;
-  const COP_CROUCH_HEIGHT = 31;
+  const JUMP_VELOCITY = -376;
+  const GRAVITY = 1320;
+  const COP_STAND_WIDTH = 26;
+  const COP_STAND_HEIGHT = 71;
+  const COP_CROUCH_WIDTH = 30;
+  const COP_CROUCH_HEIGHT = 42;
 
   // Regras da partida
   const ROUND_TIME_SECONDS = 50;
@@ -55,6 +57,7 @@
   const EXTRA_LIFE_STEP = 10000;
   const DEFAULT_HISCORE = 5000;
   const HISCORE_STORAGE_KEY = 'perseguicao_galeria_recorde_v1';
+  const SOUND_STORAGE_KEY = 'perseguicao_galeria_som_v1';
   const FIXED_DT = 1 / 120;
 
   /* ==========================================================================
@@ -72,6 +75,10 @@
     reservesCount: document.getElementById('reserves-count'),
     roundValue: document.getElementById('round-value'),
     hudFeedback: document.getElementById('hud-feedback'),
+    btnSound: document.getElementById('btn-sound'),
+    discSound: document.getElementById('disc-sound'),
+    iconSoundSvg: document.getElementById('icon-sound-svg'),
+    btnSoundLabel: document.getElementById('btn-sound-label'),
     btnRestartHud: document.getElementById('btn-restart-hud'),
     btnPause: document.getElementById('btn-pause'),
     btnPauseLabel: document.getElementById('btn-pause-label'),
@@ -141,11 +148,224 @@
     dpr: 1,
     scale: 1,
     viewWorldWidth: 960,
+    viewWorldHeight: WORLD_HEIGHT,
     offsetY: 0,
+    isVerticalZoomed: false,
     miniWidth: 460,
     miniHeight: 68,
     miniDpr: 1
   };
+
+  /* ==========================================================================
+     SISTEMA DE EFEITOS SONOROS SINTETIZADOS (WEB AUDIO API - 100% OFFLINE)
+     ========================================================================== */
+  const sfx = (() => {
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let enabled = true;
+
+    try {
+      const saved = window.localStorage && window.localStorage.getItem(SOUND_STORAGE_KEY);
+      if (saved === '0') enabled = false;
+    } catch (_) {
+      // Ignora restrições de localStorage
+    }
+
+    function ensureContext() {
+      if (!enabled) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioCtx) {
+        try {
+          audioCtx = new AudioCtx();
+        } catch (_) {
+          return null;
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffer && audioCtx) {
+        const sampleRate = audioCtx.sampleRate;
+        const length = Math.floor(sampleRate * 0.35);
+        noiseBuffer = audioCtx.createBuffer(1, length, sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      }
+      return audioCtx;
+    }
+
+    function unlock() {
+      if (enabled) ensureContext();
+    }
+
+    function setEnabled(val) {
+      enabled = Boolean(val);
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(SOUND_STORAGE_KEY, enabled ? '1' : '0');
+        }
+      } catch (_) {
+        // Ignora falha silenciosamente
+      }
+      if (enabled) ensureContext();
+    }
+
+    function isEnabled() {
+      return enabled;
+    }
+
+    function playTone(ac, type, freqStart, freqEnd, startTime, duration, peakGain) {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, startTime);
+      if (freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), startTime + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.014, duration * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.01);
+    }
+
+    function playNoise(ac, filterType, filterFreq, startTime, duration, peakGain) {
+      if (!noiseBuffer) return;
+      const src = ac.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = ac.createBiquadFilter();
+      filter.type = filterType;
+      filter.frequency.setValueAtTime(filterFreq, startTime);
+      const gain = ac.createGain();
+      gain.gain.setValueAtTime(peakGain, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ac.destination);
+      src.start(startTime);
+      src.stop(startTime + duration + 0.01);
+    }
+
+    return {
+      unlock,
+      setEnabled,
+      isEnabled,
+
+      // Passos do policial correndo (alterna pé esquerdo/direito e postura agachada)
+      step(parity = 0, isCrouching = false) {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const baseFreq = isCrouching ? (parity ? 205 : 180) : (parity ? 172 : 148);
+        playTone(ac, 'triangle', baseFreq, 64, now, 0.045, isCrouching ? 0.08 : 0.12);
+        playNoise(ac, 'bandpass', isCrouching ? 1050 : 820, now, 0.032, isCrouching ? 0.04 : 0.065);
+      },
+
+      // Salto ágil estilo cartoon
+      jump() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playTone(ac, 'sine', 195, 585, now, 0.145, 0.17);
+        playTone(ac, 'triangle', 145, 420, now, 0.12, 0.09);
+      },
+
+      // Toque suave dos sapatos ao aterrissar do pulo
+      land() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playTone(ac, 'triangle', 135, 52, now, 0.055, 0.13);
+        playNoise(ac, 'lowpass', 540, now, 0.04, 0.06);
+      },
+
+      // Erro de pulo / tropeço em obstáculo baixo (carrinho, bola ou rádio: −9 s)
+      obstacleHit() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playNoise(ac, 'bandpass', 480, now, 0.085, 0.18);
+        playTone(ac, 'sawtooth', 290, 145, now, 0.11, 0.14);
+        playTone(ac, 'square', 220, 130, now + 0.095, 0.16, 0.11);
+      },
+
+      // Falha ao agachar (colisão no avião) ou perda da tentativa
+      attemptFail(isPlane = false) {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        if (isPlane) {
+          // Impacto na hélice/fuselagem + queda dramática
+          playNoise(ac, 'bandpass', 680, now, 0.16, 0.24);
+          playTone(ac, 'sawtooth', 520, 140, now, 0.16, 0.16);
+        }
+        const notes = [392, 349.23, 311.13, 207.65];
+        notes.forEach((freq, idx) => {
+          const t = now + (isPlane ? 0.1 : 0) + idx * 0.11;
+          const dur = idx === notes.length - 1 ? 0.28 : 0.1;
+          playTone(ac, 'sawtooth', freq, idx === notes.length - 1 ? freq * 0.84 : freq, t, dur, 0.12);
+        });
+      },
+
+      // Sucesso ao capturar o ladrão: trinado do apito policial + fanfarra vitoriosa!
+      capture() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        // Trinado rápido de apito de guarda ("PRIII-PRIIT!")
+        for (let i = 0; i < 5; i++) {
+          const t = now + i * 0.032;
+          playTone(ac, 'sine', i % 2 === 0 ? 2480 : 2760, i % 2 === 0 ? 2620 : 2420, t, 0.03, 0.12);
+        }
+
+        // Fanfarra triunfante em Dó Maior (C5 - E5 - G5 - C6)
+        const fanfare = [
+          { f: 523.25, t: 0.18, d: 0.09 },
+          { f: 659.25, t: 0.28, d: 0.09 },
+          { f: 783.99, t: 0.38, d: 0.1 },
+          { f: 1046.5, t: 0.49, d: 0.32 }
+        ];
+        for (const n of fanfare) {
+          playTone(ac, 'triangle', n.f, n.f, now + n.t, n.d, 0.18);
+          playTone(ac, 'square', n.f * 0.5, n.f * 0.5, now + n.t, n.d, 0.06);
+        }
+      },
+
+      // Coleta de bolsa de dinheiro ou mala (+50 pts)
+      loot() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playTone(ac, 'sine', 987.77, 987.77, now, 0.065, 0.13);
+        playTone(ac, 'sine', 1318.51, 1318.51, now + 0.06, 0.13, 0.15);
+      },
+
+      // Campainha clássica de loja ao entrar/sair do elevador
+      elevator() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        playTone(ac, 'sine', 1174.66, 1174.66, now, 0.22, 0.12);
+      },
+
+      // Reserva extra aos 10.000 pontos
+      extraLife() {
+        const ac = ensureContext();
+        if (!ac) return;
+        const now = ac.currentTime;
+        const arp = [659.25, 783.99, 987.77, 1046.5, 1174.66, 1567.98];
+        arp.forEach((f, idx) => {
+          playTone(ac, 'triangle', f, f, now + idx * 0.065, 0.11, 0.15);
+        });
+      }
+    };
+  })();
 
   function loadHiScore() {
     try {
@@ -182,6 +402,7 @@
     nextExtraLifeScore: EXTRA_LIFE_STEP,
     timeRemaining: ROUND_TIME_SECONDS,
     cameraX: 0,
+    cameraY: 0,
     escalatorStepPhase: 0,
     worldClock: 0,
     hudFeedbackTimer: 0,
@@ -206,6 +427,7 @@
       isJumping: false,
       isCrouching: false,
       walkPhase: 0,
+      lastStepIndex: 0,
       landingSquash: 0,
       escalatorId: -1,
       escalatorProgress: 0,
@@ -396,6 +618,7 @@
     }
 
     if (grantedReserve) {
+      sfx.extraLife();
       showHudFeedback('+1 Reserva!', 'is-extra', 1.9);
       triggerHudPulse('reserves', 'pulse-extra', 0.8);
       const fx = typeof sourceX === 'number' ? sourceX : state.cop.x;
@@ -443,6 +666,18 @@
       dom.iconPauseSvg.innerHTML = isPaused
         ? '<polygon points="10,6.5 22,14 10,21.5" fill="currentColor" />'
         : '<rect x="8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" /><rect x="15.8" y="6.5" width="4.2" height="15" rx="1.8" fill="currentColor" />';
+    }
+
+    if (dom.btnSound && dom.discSound && dom.iconSoundSvg && dom.btnSoundLabel) {
+      const soundOn = sfx.isEnabled();
+      dom.btnSound.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
+      dom.btnSound.setAttribute('aria-label', soundOn ? 'Desativar som' : 'Ativar som');
+      dom.btnSoundLabel.textContent = soundOn ? 'Som' : 'Mudo';
+      dom.discSound.classList.toggle('disc-green', soundOn);
+      dom.discSound.classList.toggle('disc-muted', !soundOn);
+      dom.iconSoundSvg.innerHTML = soundOn
+        ? '<path d="M5 11 H9.5 L15 6.5 V21.5 L9.5 17 H5 Z" fill="currentColor" /><path d="M18.5 10.2 C20.2 11.8, 20.2 16.2, 18.5 17.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" /><path d="M21.5 7.6 C24.4 10.6, 24.4 17.4, 21.5 20.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />'
+        : '<path d="M5 11 H9.5 L15 6.5 V21.5 L9.5 17 H5 Z" fill="currentColor" /><line x1="18.2" y1="10.2" x2="23.8" y2="17.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" /><line x1="23.8" y1="10.2" x2="18.2" y2="17.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />';
     }
   }
 
@@ -494,6 +729,7 @@
     cop.isJumping = false;
     cop.isCrouching = false;
     cop.walkPhase = 0;
+    cop.lastStepIndex = 0;
     cop.landingSquash = 0;
     cop.escalatorId = -1;
     cop.escalatorProgress = 0;
@@ -729,9 +965,10 @@
     const multiplier = getBonusMultiplier(state.captures);
     const bonus = secondsLeft * multiplier;
 
+    sfx.capture();
     showHudFeedback('Capturado!', 'is-capture', 2.2);
     triggerHudPulse('score', 'pulse-capture', 0.8);
-    spawnFloatingText(state.thief.x, state.thief.y - 66, 'CAPTURADO!', '#59F08E', 1.15);
+    spawnFloatingText(state.thief.x, state.thief.y - 84, 'CAPTURADO!', '#59F08E', 1.2);
 
     addScore(bonus, state.cop.x, state.cop.y - 44);
 
@@ -747,10 +984,11 @@
     updateHud();
   }
 
-  function triggerAttemptFailure(reasonText) {
+  function triggerAttemptFailure(reasonText, isPlaneHit = false) {
     if (state.mode !== 'playing' || state.roundResolved) return;
     state.roundResolved = true;
     clearAllInputs();
+    sfx.attemptFail(isPlaneHit);
 
     if (state.reserves > 0) {
       state.reserves -= 1;
@@ -991,6 +1229,7 @@
         cop.y = FLOOR_Y[exitFloor];
         cop.elevatorCooldown = 0.28;
         cop.isCrouching = false;
+        sfx.elevator();
       }
       return;
     }
@@ -1040,6 +1279,7 @@
       cop.isCrouching = false;
       cop.elevatorCooldown = 0.28;
       cop.activeObstacleContacts.clear();
+      sfx.elevator();
       return;
     }
 
@@ -1050,6 +1290,7 @@
       cop.isCrouching = false;
       cop.landingSquash = 0;
       cop.vy = JUMP_VELOCITY;
+      sfx.jump();
     }
 
     let moveDir = 0;
@@ -1060,7 +1301,16 @@
     cop.vx = moveDir * currentMaxSpeed;
     if (moveDir !== 0) {
       cop.facing = moveDir;
-      cop.walkPhase += dt * (cop.isCrouching ? 8.5 : 12.5);
+      cop.walkPhase += dt * (cop.isCrouching ? 9.5 : 13.5);
+
+      // Dispara som de passo sincronizado com cada passada no piso
+      if (!cop.isJumping) {
+        const stepIdx = Math.floor(cop.walkPhase / Math.PI);
+        if (stepIdx > cop.lastStepIndex) {
+          cop.lastStepIndex = stepIdx;
+          sfx.step(stepIdx % 2, cop.isCrouching);
+        }
+      }
     }
 
     cop.x += cop.vx * dt;
@@ -1075,6 +1325,8 @@
         cop.vy = 0;
         cop.isJumping = false;
         cop.landingSquash = 0.17;
+        cop.lastStepIndex = Math.floor(cop.walkPhase / Math.PI);
+        sfx.land();
       }
     } else {
       cop.y = groundY;
@@ -1207,38 +1459,38 @@
     const baseFloorY = FLOOR_Y[obs.floor];
     if (obs.type === 'cart') {
       return {
+        left: obs.x - 19,
+        right: obs.x + 19,
+        top: baseFloorY - 31,
+        bottom: baseFloorY
+      };
+    }
+    if (obs.type === 'radio') {
+      return {
         left: obs.x - 16,
         right: obs.x + 16,
         top: baseFloorY - 25,
         bottom: baseFloorY
       };
     }
-    if (obs.type === 'radio') {
-      return {
-        left: obs.x - 13,
-        right: obs.x + 13,
-        top: baseFloorY - 20,
-        bottom: baseFloorY
-      };
-    }
     if (obs.type === 'ball') {
       const bounceOffset = Math.abs(Math.sin(obs.phase)) * obs.bounceHeight;
-      const centerY = baseFloorY - 11 - bounceOffset;
+      const centerY = baseFloorY - 14 - bounceOffset;
       return {
-        left: obs.x - 10,
-        right: obs.x + 10,
-        top: centerY - 10,
-        bottom: centerY + 10
+        left: obs.x - 12.5,
+        right: obs.x + 12.5,
+        top: centerY - 12.5,
+        bottom: centerY + 12.5
       };
     }
-    // Biplano de brinquedo: voa entre 39 e 54 unidades acima do piso.
-    // Policial em pé (52) é atingido; agachado (31) passa ileso com folga!
-    const bob = Math.sin(obs.phase) * 1.2;
+    // Biplano ampliado: voa entre 54 e 74 unidades acima do piso.
+    // Policial em pé (71) é atingido em cheio; agachado (42) passa por baixo com 12 unidades de folga!
+    const bob = Math.sin(obs.phase) * 1.4;
     return {
-      left: obs.x - 18,
-      right: obs.x + 18,
-      top: baseFloorY - 54 + bob,
-      bottom: baseFloorY - 39 + bob
+      left: obs.x - 22,
+      right: obs.x + 22,
+      top: baseFloorY - 74 + bob,
+      bottom: baseFloorY - 54 + bob
     };
   }
 
@@ -1260,18 +1512,19 @@
       if (item.collected || item.floor !== cop.floor) continue;
       const fy = FLOOR_Y[item.floor];
       const itemBox = {
-        left: item.x - 14,
-        right: item.x + 14,
-        top: fy - 24,
+        left: item.x - 17,
+        right: item.x + 17,
+        top: fy - 30,
         bottom: fy
       };
 
       if (boxesOverlap(copBox, itemBox)) {
         item.collected = true;
+        sfx.loot();
         showHudFeedback(`+${LOOT_POINTS} pts`, 'is-loot', 1.15);
         triggerHudPulse('score', 'pulse-loot', 0.45);
-        spawnFloatingText(item.x, fy - 32, `+${LOOT_POINTS}`, '#FFE159', 1.04);
-        addScore(LOOT_POINTS, item.x, fy - 34);
+        spawnFloatingText(item.x, fy - 38, `+${LOOT_POINTS}`, '#FFE159', 1.08);
+        addScore(LOOT_POINTS, item.x, fy - 40);
       }
     }
   }
@@ -1299,7 +1552,7 @@
       }
 
       if (obs.type === 'plane') {
-        triggerAttemptFailure('Colisão com um avião de brinquedo!');
+        triggerAttemptFailure('Colisão com um avião de brinquedo!', true);
         return;
       }
 
@@ -1312,15 +1565,17 @@
       cop.penaltyGraceTimer = 0.55;
       state.timeRemaining = Math.max(0, state.timeRemaining - PENALTY_SECONDS);
 
-      spawnFloatingText(cop.x, cop.y - 60, '−9 s', '#FF6B6B', 1.18);
+      spawnFloatingText(cop.x, cop.y - 78, '−9 s', '#FF6B6B', 1.22);
       showHudFeedback('−9 s', 'is-penalty', 1.25);
       triggerHudPulse('time', 'pulse-penalty', 0.55);
       updateHud();
 
       if (state.timeRemaining <= 0) {
-        triggerAttemptFailure('O relógio zerou com a penalidade!');
+        triggerAttemptFailure('O relógio zerou com a penalidade!', false);
         return;
       }
+
+      sfx.obstacleHit();
     }
   }
 
@@ -1344,9 +1599,9 @@
 
     const copBox = getCopHitbox();
     const thiefBox = {
-      left: thief.x - 11,
-      right: thief.x + 11,
-      top: thief.y - 50,
+      left: thief.x - 14,
+      right: thief.x + 14,
+      top: thief.y - 68,
       bottom: thief.y
     };
 
@@ -1356,24 +1611,35 @@
   }
 
   function updateCamera(snap) {
-    const maxCam = Math.max(0, WORLD_WIDTH - viewport.viewWorldWidth);
+    const maxCamX = Math.max(0, WORLD_WIDTH - viewport.viewWorldWidth);
     const lookAhead = state.cop.facing * 42;
-    const targetX = Math.max(0, Math.min(maxCam, state.cop.x + lookAhead - viewport.viewWorldWidth * 0.5));
+    const targetX = Math.max(0, Math.min(maxCamX, state.cop.x + lookAhead - viewport.viewWorldWidth * 0.5));
+
+    // Acompanhamento vertical suave quando em zoom de modo paisagem mobile
+    const maxCamY = Math.max(0, WORLD_HEIGHT - viewport.viewWorldHeight);
+    const copFocusY = state.cop.y - 52;
+    const targetY = viewport.isVerticalZoomed
+      ? Math.max(0, Math.min(maxCamY, copFocusY - viewport.viewWorldHeight * 0.52))
+      : 0;
+
     if (snap) {
       state.cameraX = targetX;
+      state.cameraY = targetY;
     } else {
       state.cameraX += (targetX - state.cameraX) * 0.16;
-      state.cameraX = Math.max(0, Math.min(maxCam, state.cameraX));
+      state.cameraX = Math.max(0, Math.min(maxCamX, state.cameraX));
+      state.cameraY += (targetY - state.cameraY) * 0.14;
+      state.cameraY = Math.max(0, Math.min(maxCamY, state.cameraY));
     }
   }
 
   /* ==========================================================================
-     REDIMENSIONAMENTO E NITIDEZ DO CANVAS (DPR)
+     REDIMENSIONAMENTO E NITIDEZ DO CANVAS (DPR + ZOOM INTELIGENTE MOBILE)
      ========================================================================== */
   function resizeCanvases() {
     const rect = dom.stageArea.getBoundingClientRect();
     const cssW = Math.max(240, Math.floor(rect.width));
-    const cssH = Math.max(180, Math.floor(rect.height));
+    const cssH = Math.max(160, Math.floor(rect.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
     viewport.cssWidth = cssW;
@@ -1383,15 +1649,26 @@
     dom.gameCanvas.width = Math.round(cssW * dpr);
     dom.gameCanvas.height = Math.round(cssH * dpr);
 
-    const scaleByHeight = cssH / WORLD_HEIGHT;
-    const scaleByMinWidth = cssW / MIN_VIEW_WORLD_WIDTH;
-    viewport.scale = Math.min(scaleByHeight, scaleByMinWidth);
+    const scaleFullBuilding = Math.min(cssH / WORLD_HEIGHT, cssW / MIN_VIEW_WORLD_WIDTH);
+
+    // Em telas horizontais baixas (modo paisagem mobile), aplica zoom inteligente
+    // para que personagens e obstáculos fiquem grandes e nítidos, acompanhando verticalmente
+    const isShortLandscape = cssW > cssH && cssH < 430;
+    if (isShortLandscape) {
+      const targetLandscapeScale = Math.min(cssW / 920, cssH / 310);
+      viewport.scale = Math.max(scaleFullBuilding, targetLandscapeScale);
+    } else {
+      viewport.scale = scaleFullBuilding;
+    }
+
     viewport.viewWorldWidth = cssW / viewport.scale;
-    viewport.offsetY = (cssH - WORLD_HEIGHT * viewport.scale) * 0.5;
+    viewport.viewWorldHeight = Math.min(WORLD_HEIGHT, cssH / viewport.scale);
+    viewport.isVerticalZoomed = WORLD_HEIGHT * viewport.scale > cssH + 2;
+    viewport.offsetY = viewport.isVerticalZoomed ? 0 : (cssH - WORLD_HEIGHT * viewport.scale) * 0.5;
 
     const miniRect = dom.minimapCanvas.getBoundingClientRect();
-    const mW = Math.max(180, Math.round(miniRect.width || 460));
-    const mH = Math.max(36, Math.round(miniRect.height || 68));
+    const mW = Math.max(160, Math.round(miniRect.width || 460));
+    const mH = Math.max(28, Math.round(miniRect.height || 68));
     viewport.miniWidth = mW;
     viewport.miniHeight = mH;
     viewport.miniDpr = dpr;
@@ -1461,7 +1738,7 @@
     }
 
     ctx.save();
-    ctx.translate(-state.cameraX * scale, offsetY);
+    ctx.translate(-state.cameraX * scale, offsetY - state.cameraY * scale);
     ctx.scale(scale, scale);
 
     const viewLeft = state.cameraX - 100;
@@ -2366,10 +2643,11 @@
       ctx.save();
       ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
       ctx.beginPath();
-      ctx.ellipse(item.x, fy - 1, 13, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(item.x, fy - 1, 16, 3.6, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.translate(item.x, fy - 2 + bob);
+      ctx.scale(OBJ_SCALE, OBJ_SCALE);
 
       if (item.kind === 'bag') {
         // Saco de dinheiro bojudo com contorno escuro estilo cartoon
@@ -2471,7 +2749,7 @@
   function drawShoppingCart(x, fy, dir, wheelAngle) {
     ctx.save();
     ctx.translate(x, fy);
-    ctx.scale(dir, 1);
+    ctx.scale(dir * OBJ_SCALE, OBJ_SCALE);
 
     // Sombra
     ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
@@ -2569,25 +2847,26 @@
   function drawBeachBall(x, fy, phase, bounceHeight, rot, dir) {
     const bounceOffset = Math.abs(Math.sin(phase)) * bounceHeight;
     const radius = 11.5;
-    const cy = fy - radius - bounceOffset;
+    const cy = fy - radius * OBJ_SCALE - bounceOffset;
 
     ctx.save();
     // Sombra dinâmica no chão
     const shadowScale = Math.max(0.38, 1 - bounceOffset / 92);
     ctx.fillStyle = `rgba(0, 0, 0, ${(0.28 * shadowScale).toFixed(2)})`;
     ctx.beginPath();
-    ctx.ellipse(x, fy - 1, 12.5 * shadowScale, 3.2 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, fy - 1, 15 * shadowScale, 3.8 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Linhas sutis de trajetória do quique (como em tela7.jpeg)
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.moveTo(x - dir * 24, fy - 4);
-    ctx.quadraticCurveTo(x - dir * 13, cy + 4, x - dir * 5, cy + 2);
+    ctx.moveTo(x - dir * 28, fy - 4);
+    ctx.quadraticCurveTo(x - dir * 15, cy + 4, x - dir * 6, cy + 2);
     ctx.stroke();
 
     ctx.translate(x, cy);
+    ctx.scale(OBJ_SCALE, OBJ_SCALE);
     ctx.rotate(rot);
 
     // Bola de praia vibrante com gomos curvos, brilho especular e contorno escuro
@@ -2626,6 +2905,7 @@
   function drawTableRadio(x, fy, phase) {
     ctx.save();
     ctx.translate(x, fy);
+    ctx.scale(OBJ_SCALE, OBJ_SCALE);
 
     // Sombra
     ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
@@ -2692,18 +2972,18 @@
   }
 
   function drawToyAirplane(x, fy, dir, propAngle, phase) {
-    const bob = Math.sin(phase) * 1.2;
-    const cy = fy - 46.5 + bob;
+    const bob = Math.sin(phase) * 1.4;
+    const cy = fy - 64 + bob;
 
     ctx.save();
     // Sombra suave projetada no piso abaixo do avião
     ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
     ctx.beginPath();
-    ctx.ellipse(x, fy - 2, 16, 2.6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x, fy - 2, 20, 3.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.translate(x, cy);
-    ctx.scale(dir, 1);
+    ctx.scale(dir * OBJ_SCALE, OBJ_SCALE);
 
     // Espirais brancas de vento atrás da cauda (como em modelo geral.jpeg e tela6)
     const swirlShift = (state.worldClock * 26) % 12;
@@ -2860,12 +3140,12 @@
     if (!isJumping) {
       ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
       ctx.beginPath();
-      ctx.ellipse(x, y - 1, 13, 3.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y - 1, 17, 3.8, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     ctx.translate(x, y);
-    ctx.scale(facing, 1);
+    ctx.scale(facing * CHAR_SCALE, CHAR_SCALE);
 
     const crouchDrop = isCrouching ? 19 : kneeFlex * 6.5;
     const torsoLean = isCrouching ? 0.28 : (isMoving ? 0.14 : 0.03);
@@ -3165,11 +3445,11 @@
     // Sombra no piso
     ctx.fillStyle = 'rgba(0, 0, 0, 0.27)';
     ctx.beginPath();
-    ctx.ellipse(thief.x, thief.y - 1, 13, 3.2, 0, 0, Math.PI * 2);
+    ctx.ellipse(thief.x, thief.y - 1, 17, 3.8, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.translate(thief.x, thief.y);
-    ctx.scale(thief.facing, 1);
+    ctx.scale(thief.facing * CHAR_SCALE, CHAR_SCALE);
 
     const hipY = -20;
     const torsoH = 19;
@@ -3517,12 +3797,14 @@
       miniCtx.fill();
     }
 
-    // Moldura sutil da janela atual da câmera
+    // Moldura sutil da janela atual da câmera (horizontal e vertical quando em zoom)
     const camLeft = toMiniX(state.cameraX);
     const camW = (viewport.viewWorldWidth / WORLD_WIDTH) * mapW;
-    miniCtx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    const camTop = padY + (state.cameraY / WORLD_HEIGHT) * mapH;
+    const camH = (viewport.viewWorldHeight / WORLD_HEIGHT) * mapH;
+    miniCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
     miniCtx.lineWidth = 1;
-    miniCtx.strokeRect(camLeft, padY + 0.5, Math.min(mapW, camW), mapH - 1);
+    miniCtx.strokeRect(camLeft, camTop + 0.5, Math.min(mapW, camW), Math.min(mapH - 1, camH));
 
     // Cabine do elevador: retângulo cinza atualizado em tempo real
     const elevContinuousBottom = padY + (4 - state.elevator.floorPos) * bandH;
@@ -3604,18 +3886,48 @@
     }
   }
 
+  function toggleSound() {
+    sfx.setEnabled(!sfx.isEnabled());
+    updateHud();
+    if (sfx.isEnabled()) {
+      sfx.loot();
+      showHudFeedback('Som ativado', 'is-extra', 0.95);
+    } else {
+      showHudFeedback('Som desativado', 'is-penalty', 0.95);
+    }
+  }
+
   function bindEventsOnce() {
-    dom.btnStart.addEventListener('click', startNewGame);
-    dom.btnResume.addEventListener('click', resumeGame);
-    dom.btnRestartPause.addEventListener('click', startNewGame);
-    dom.btnRestart.addEventListener('click', startNewGame);
+    dom.btnStart.addEventListener('click', () => {
+      sfx.unlock();
+      startNewGame();
+    });
+    dom.btnResume.addEventListener('click', () => {
+      sfx.unlock();
+      resumeGame();
+    });
+    dom.btnRestartPause.addEventListener('click', () => {
+      sfx.unlock();
+      startNewGame();
+    });
+    dom.btnRestart.addEventListener('click', () => {
+      sfx.unlock();
+      startNewGame();
+    });
+    if (dom.btnSound) {
+      dom.btnSound.addEventListener('click', toggleSound);
+    }
     if (dom.btnRestartHud) {
       dom.btnRestartHud.addEventListener('click', () => {
+        sfx.unlock();
         startNewGame();
         showHudFeedback('Nova partida!', 'is-extra', 1.1);
       });
     }
-    dom.btnPause.addEventListener('click', togglePause);
+    dom.btnPause.addEventListener('click', () => {
+      sfx.unlock();
+      togglePause();
+    });
 
     const trackedKeys = new Set([
       'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
@@ -3623,6 +3935,14 @@
     ]);
 
     window.addEventListener('keydown', (e) => {
+      sfx.unlock();
+
+      if (e.code === 'KeyM') {
+        e.preventDefault();
+        toggleSound();
+        return;
+      }
+
       if (e.code === 'KeyP' || e.code === 'Escape') {
         if (state.mode === 'playing' || state.mode === 'paused') {
           e.preventDefault();
@@ -3695,6 +4015,7 @@
     }
 
     window.addEventListener('pointerdown', (e) => {
+      sfx.unlock();
       if (e.pointerType === 'touch') {
         document.body.classList.add('touch-enabled');
       }
