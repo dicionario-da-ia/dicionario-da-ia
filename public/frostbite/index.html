@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Palmas: Aurora Polar</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div id="app" data-estado="inicio" data-turno="dia">
+    <header id="hud" aria-label="Placar da partida">
+      <div class="hud-grupo hud-esquerda">
+        <div class="hud-item hud-pontos" title="Pontuação">
+          <svg class="icone-hud icone-floco" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93M12 5l-2-2m2 2 2-2M12 19l-2 2m2-2 2 2M5 12l-2-2m2 2-2 2M19 12l2-2m-2 2 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <output id="pontos" aria-label="Pontuação">0</output>
+        </div>
+        <div class="hud-item hud-temp" title="Temperatura restante">
+          <svg class="icone-hud icone-termometro" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 14.76V5a2 2 0 1 0-4 0v9.76a4 4 0 1 0 4 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="12" cy="17.5" r="1.8" fill="currentColor"/>
+            <path d="M16.5 6h2M16.5 9h1.5M16.5 12h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <output id="temperatura" aria-label="Temperatura">45°</output>
+        </div>
+      </div>
+
+      <div class="hud-grupo hud-centro">
+        <span class="hud-chip">Fase <strong id="fase">1</strong></span>
+        <label class="hud-iglu" for="progresso-iglu">
+          <span class="rotulo-iglu">Iglu</span>
+          <progress id="progresso-iglu" max="15" value="0">0/15</progress>
+        </label>
+      </div>
+
+      <div class="hud-grupo hud-direita">
+        <div class="hud-item hud-reservas" title="Vidas extras em reserva">
+          <span class="rotulo-reservas">Reservas</span>
+          <svg class="icone-hud icone-capuz" viewBox="0 0 28 28" aria-hidden="true">
+            <circle cx="14" cy="14" r="12" fill="#f08a24" stroke="#7a3b06" stroke-width="1.5"/>
+            <circle cx="14" cy="14.5" r="9.2" fill="#f5ebd6"/>
+            <circle cx="14" cy="15" r="6.8" fill="#f2c29b"/>
+            <path d="M9.5 11.5c1.5-2 7.5-2 9 0" fill="#4a2c18"/>
+            <circle cx="11.7" cy="14.5" r="1" fill="#1e2433"/>
+            <circle cx="16.3" cy="14.5" r="1" fill="#1e2433"/>
+            <path d="M11.8 17.5q2.2 1.8 4.4 0" fill="none" stroke="#7a3b06" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <output id="reservas" aria-label="Reservas">3</output>
+        </div>
+
+        <button type="button" id="btn-pausa" class="btn-icone" data-acao="pausa" aria-label="Pausar" title="Pausar (P)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+            <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-som" class="btn-icone" data-acao="som" aria-label="Alternar som" aria-pressed="true" title="Som (M)">
+          <svg class="svg-som-on" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="svg-som-off" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5Z" fill="currentColor"/>
+            <path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="palco">
+      <canvas id="cena" role="img" aria-label="Cenário ártico com margem nevada, iglu à direita e quatro fileiras de gelo flutuante sobre o mar"></canvas>
+      <div id="aviso" role="status" aria-live="polite"></div>
+    </main>
+
+    <section id="controles" class="controle-toque" aria-label="Controles de toque">
+      <div id="dpad" role="group" aria-label="Direcional de movimento e salto">
+        <button type="button" class="btn-dpad dpad-cima" data-acao="cima" aria-label="Saltar para cima">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 6-7 9h14Z" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="btn-dpad dpad-esquerda" data-acao="esquerda" aria-label="Mover para a esquerda">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 9-7v14Z" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="btn-dpad dpad-direita" data-acao="direita" aria-label="Mover para a direita">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 12-9-7v14Z" fill="currentColor"/></svg>
+        </button>
+        <button type="button" class="btn-dpad dpad-baixo" data-acao="baixo" aria-label="Saltar para baixo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 18-7-9h14Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+
+      <div class="painel-inverter">
+        <button type="button" id="btn-inverter" data-acao="inverter" aria-disabled="true" aria-label="Inverter corrente da fileira atual">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3-3m-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Inverter</span>
+        </button>
+      </div>
+    </section>
+
+    <dialog id="tela-inicio" aria-labelledby="titulo-inicio">
+      <div class="cartao-modal">
+        <p class="subtitulo-modal">Salte no gelo, erga o iglu, volte antes do frio.</p>
+        <h1 id="titulo-inicio">Palmas: Aurora Polar</h1>
+
+        <ol class="lista-instrucoes">
+          <li><strong>Salte e ande:</strong> use <kbd>▲</kbd><kbd>▼</kbd> (ou <kbd>W</kbd><kbd>S</kbd>) para saltar entre fileiras e <kbd>◀</kbd><kbd>▶</kbd> para andar.</li>
+          <li><strong>Construa o iglu:</strong> pousar em fileira branca soma +1 bloco e a deixa azul; 4 azuis renovam todas.</li>
+          <li><strong>Inverta a corrente:</strong> <kbd>Espaço</kbd> ou <em>Inverter</em> no gelo muda o sentido e custa 1 bloco.</li>
+          <li><strong>Volte antes de 0°:</strong> com 15 blocos a porta se abre — suba à margem e entre no iglu!</li>
+        </ol>
+
+        <div class="rodape-inicio">
+          <p class="placar-recorde">Recorde: <strong id="recorde-inicio">0</strong></p>
+          <button type="button" class="btn-primario" data-acao="jogar">Jogar</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="tela-pausa" aria-labelledby="titulo-pausa">
+      <div class="cartao-modal cartao-compacto">
+        <h2 id="titulo-pausa">Jogo pausado</h2>
+        <div class="acoes-modal">
+          <button type="button" class="btn-primario" data-acao="continuar">Continuar</button>
+          <button type="button" class="btn-secundario" data-acao="reiniciar">Reiniciar</button>
+          <button type="button" id="btn-som-pausa" class="btn-secundario" data-acao="som" aria-pressed="true">Som: Ligado</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="tela-fim" aria-labelledby="titulo-fim">
+      <div class="cartao-modal cartao-compacto">
+        <h2 id="titulo-fim">Fim de jogo</h2>
+        <p id="novo-recorde" class="selo-recorde" hidden>Novo recorde!</p>
+        <div class="resumo-fim">
+          <div class="bloco-resumo">
+            <span>Pontuação</span>
+            <strong id="pontos-fim">0</strong>
+          </div>
+          <div class="bloco-resumo">
+            <span>Recorde</span>
+            <strong id="recorde-fim">0</strong>
+          </div>
+        </div>
+        <button type="button" class="btn-primario" data-acao="jogar">Jogar novamente</button>
+      </div>
+    </dialog>
+  </div>
+</body>
+</html>
