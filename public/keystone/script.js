@@ -26,7 +26,7 @@
   // Elevador central de latão e vidro (opera nos 3 pisos internos: 0, 1 e 2)
   const ELEVATOR_X = 1200;
   const ELEVATOR_WIDTH = 82;
-  const ELEVATOR_ENTRY_HALF_ZONE = 32;
+  const ELEVATOR_ENTRY_HALF_ZONE = 36;
 
   // Saída de fuga sinalizada na extremidade esquerda do terraço (nível 3)
   const TERRACE_EXIT_X = 112;
@@ -36,13 +36,14 @@
   const PATROL_MIN_X = 455;
   const PATROL_MAX_X = 1945;
 
-  // Parâmetros físicos e escala ampliada do policial e objetos (melhor leitura visual no mobile)
+  // Parâmetros físicos e escala ampliada do policial e objetos (resposta imediata e ágil)
   const CHAR_SCALE = 1.44;
   const OBJ_SCALE = 1.32;
-  const COP_SPEED = 228;
-  const COP_CROUCH_SPEED = 148;
-  const JUMP_VELOCITY = -376;
-  const GRAVITY = 1320;
+  const COP_SPEED = 232;
+  const COP_CROUCH_SPEED = 152;
+  const JUMP_VELOCITY = -455;
+  const GRAVITY = 1920;
+  const INPUT_BUFFER_SECONDS = 0.14;
   const COP_STAND_WIDTH = 26;
   const COP_STAND_HEIGHT = 71;
   const COP_CROUCH_WIDTH = 30;
@@ -120,10 +121,26 @@
   const reserveHelmets = Array.from(dom.reservesIcons.querySelectorAll('.reserve-helmet'));
 
   /* ==========================================================================
-     ESTADO GLOBAL E ENTRADA DE COMANDOS
+     ESTADO GLOBAL E ENTRADA DE COMANDOS (BAIXA LATÊNCIA + BUFFER)
      ========================================================================== */
   const keysHeld = new Set();
-  const activePointers = new Map(); // pointerId -> { control, button }
+  const activeTouches = new Map();  // touch.identifier -> { control, button }
+  const activePointers = new Map(); // pointerId (mouse/caneta) -> { control, button }
+
+  // Retém toques ultrarrápidos (<1 frame) e antecipa comandos (jump/elevator buffer)
+  const inputLatches = {
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+    jump: false
+  };
+
+  const inputBuffers = {
+    jump: 0,
+    up: 0,
+    down: 0
+  };
 
   const input = {
     left: false,
@@ -177,9 +194,13 @@
       if (!AudioCtx) return null;
       if (!audioCtx) {
         try {
-          audioCtx = new AudioCtx();
+          audioCtx = new AudioCtx({ latencyHint: 'interactive' });
         } catch (_) {
-          return null;
+          try {
+            audioCtx = new AudioCtx();
+          } catch (__) {
+            return null;
+          }
         }
       }
       if (audioCtx.state === 'suspended') {
@@ -893,10 +914,22 @@
      ========================================================================== */
   function clearAllInputs() {
     keysHeld.clear();
+    for (const entry of activeTouches.values()) {
+      entry.button.classList.remove('is-pressed');
+    }
+    activeTouches.clear();
     for (const entry of activePointers.values()) {
       entry.button.classList.remove('is-pressed');
     }
     activePointers.clear();
+    inputLatches.left = false;
+    inputLatches.right = false;
+    inputLatches.up = false;
+    inputLatches.down = false;
+    inputLatches.jump = false;
+    inputBuffers.jump = 0;
+    inputBuffers.up = 0;
+    inputBuffers.down = 0;
     input.left = false;
     input.right = false;
     input.up = false;
@@ -1034,14 +1067,92 @@
   }
 
   /* ==========================================================================
-     LEITURA DE COMANDOS (TECLADO + TOQUE MULTITOQUE)
+     LEITURA DE COMANDOS (TECLADO + TOQUE MULTITOQUE DE RESPOSTA IMEDIATA)
      ========================================================================== */
+  function triggerControlPress(control) {
+    if (!control) return;
+    inputLatches[control] = true;
+
+    if (control === 'jump') {
+      inputBuffers.jump = INPUT_BUFFER_SECONDS;
+    } else if (control === 'up') {
+      inputBuffers.up = INPUT_BUFFER_SECONDS;
+    } else if (control === 'down') {
+      inputBuffers.down = INPUT_BUFFER_SECONDS;
+    }
+
+    // Resposta instantânea (0ms) no próprio evento de hardware quando a ação já é válida!
+    if (state.mode !== 'playing') return;
+    const cop = state.cop;
+
+    if (control === 'jump' && cop.mode === 'normal' && !cop.isJumping) {
+      cop.isJumping = true;
+      cop.isCrouching = false;
+      cop.landingSquash = 0;
+      cop.vy = JUMP_VELOCITY;
+      inputBuffers.jump = 0;
+      inputLatches.jump = false;
+      prevControlState.jump = true;
+      sfx.jump();
+    } else if (
+      control === 'up' &&
+      cop.mode === 'normal' &&
+      !cop.isJumping &&
+      cop.elevatorCooldown <= 0 &&
+      cop.floor < 3 &&
+      Math.abs(cop.x - ELEVATOR_X) <= ELEVATOR_ENTRY_HALF_ZONE &&
+      isElevatorOpenAtFloor(cop.floor)
+    ) {
+      cop.mode = 'elevator';
+      cop.x = ELEVATOR_X;
+      cop.y = FLOOR_Y[cop.floor];
+      cop.vx = 0;
+      cop.vy = 0;
+      cop.isCrouching = false;
+      cop.elevatorCooldown = 0.24;
+      cop.activeObstacleContacts.clear();
+      inputBuffers.up = 0;
+      inputLatches.up = false;
+      sfx.elevator();
+    } else if (
+      control === 'down' &&
+      cop.mode === 'elevator' &&
+      cop.elevatorCooldown <= 0 &&
+      isElevatorOpenAtFloor(state.elevator.currentFloor)
+    ) {
+      const exitFloor = state.elevator.currentFloor;
+      cop.mode = 'normal';
+      cop.floor = exitFloor;
+      cop.x = ELEVATOR_X;
+      cop.y = FLOOR_Y[exitFloor];
+      cop.elevatorCooldown = 0.24;
+      cop.isCrouching = false;
+      inputBuffers.down = 0;
+      inputLatches.down = false;
+      sfx.elevator();
+    } else if (control === 'down' && cop.mode === 'normal' && !cop.isJumping) {
+      cop.isCrouching = true;
+    } else if (control === 'left' && cop.mode === 'normal') {
+      cop.facing = -1;
+    } else if (control === 'right' && cop.mode === 'normal') {
+      cop.facing = 1;
+    }
+  }
+
   function syncInputSnapshot() {
-    let left = keysHeld.has('ArrowLeft') || keysHeld.has('KeyA');
-    let right = keysHeld.has('ArrowRight') || keysHeld.has('KeyD');
-    let up = keysHeld.has('ArrowUp') || keysHeld.has('KeyW');
-    let down = keysHeld.has('ArrowDown') || keysHeld.has('KeyS');
-    let jump = keysHeld.has('Space');
+    let left = keysHeld.has('ArrowLeft') || keysHeld.has('KeyA') || inputLatches.left;
+    let right = keysHeld.has('ArrowRight') || keysHeld.has('KeyD') || inputLatches.right;
+    let up = keysHeld.has('ArrowUp') || keysHeld.has('KeyW') || inputLatches.up;
+    let down = keysHeld.has('ArrowDown') || keysHeld.has('KeyS') || inputLatches.down;
+    let jump = keysHeld.has('Space') || inputLatches.jump;
+
+    for (const entry of activeTouches.values()) {
+      if (entry.control === 'left') left = true;
+      else if (entry.control === 'right') right = true;
+      else if (entry.control === 'up') up = true;
+      else if (entry.control === 'down') down = true;
+      else if (entry.control === 'jump') jump = true;
+    }
 
     for (const entry of activePointers.values()) {
       if (entry.control === 'left') left = true;
@@ -1050,6 +1161,13 @@
       else if (entry.control === 'down') down = true;
       else if (entry.control === 'jump') jump = true;
     }
+
+    // Consome os latches de sub-frame após garantir ao menos 1 passo físico completo
+    inputLatches.left = false;
+    inputLatches.right = false;
+    inputLatches.up = false;
+    inputLatches.down = false;
+    inputLatches.jump = false;
 
     input.left = left;
     input.right = right;
@@ -1213,6 +1331,9 @@
     if (cop.elevatorCooldown > 0) cop.elevatorCooldown = Math.max(0, cop.elevatorCooldown - dt);
     if (cop.penaltyGraceTimer > 0) cop.penaltyGraceTimer = Math.max(0, cop.penaltyGraceTimer - dt);
     if (cop.landingSquash > 0) cop.landingSquash = Math.max(0, cop.landingSquash - dt);
+    if (inputBuffers.jump > 0) inputBuffers.jump = Math.max(0, inputBuffers.jump - dt);
+    if (inputBuffers.up > 0) inputBuffers.up = Math.max(0, inputBuffers.up - dt);
+    if (inputBuffers.down > 0) inputBuffers.down = Math.max(0, inputBuffers.down - dt);
 
     // MODO 1: Dentro do elevador
     if (cop.mode === 'elevator') {
@@ -1222,13 +1343,14 @@
       cop.isCrouching = false;
 
       const exitFloor = state.elevator.currentFloor;
-      if (cop.elevatorCooldown <= 0 && isElevatorOpenAtFloor(exitFloor) && (input.downJustPressed || input.down)) {
+      if (cop.elevatorCooldown <= 0 && isElevatorOpenAtFloor(exitFloor) && (input.downJustPressed || input.down || inputBuffers.down > 0)) {
         cop.mode = 'normal';
         cop.floor = exitFloor;
         cop.x = ELEVATOR_X;
         cop.y = FLOOR_Y[exitFloor];
-        cop.elevatorCooldown = 0.28;
+        cop.elevatorCooldown = 0.24;
         cop.isCrouching = false;
+        inputBuffers.down = 0;
         sfx.elevator();
       }
       return;
@@ -1269,7 +1391,7 @@
       cop.floor < 3 &&
       Math.abs(cop.x - ELEVATOR_X) <= ELEVATOR_ENTRY_HALF_ZONE &&
       isElevatorOpenAtFloor(cop.floor) &&
-      (input.upJustPressed || input.up)
+      (input.upJustPressed || input.up || inputBuffers.up > 0)
     ) {
       cop.mode = 'elevator';
       cop.x = ELEVATOR_X;
@@ -1277,19 +1399,21 @@
       cop.vx = 0;
       cop.vy = 0;
       cop.isCrouching = false;
-      cop.elevatorCooldown = 0.28;
+      cop.elevatorCooldown = 0.24;
       cop.activeObstacleContacts.clear();
+      inputBuffers.up = 0;
       sfx.elevator();
       return;
     }
 
     cop.isCrouching = !cop.isJumping && input.down;
 
-    if (!cop.isJumping && input.jumpJustPressed) {
+    if (!cop.isJumping && (input.jumpJustPressed || inputBuffers.jump > 0)) {
       cop.isJumping = true;
       cop.isCrouching = false;
       cop.landingSquash = 0;
       cop.vy = JUMP_VELOCITY;
+      inputBuffers.jump = 0;
       sfx.jump();
     }
 
@@ -1324,9 +1448,20 @@
         cop.y = groundY;
         cop.vy = 0;
         cop.isJumping = false;
-        cop.landingSquash = 0.17;
         cop.lastStepIndex = Math.floor(cop.walkPhase / Math.PI);
-        sfx.land();
+
+        // Se o jogador apertou Saltar instantes antes de tocar o chão (jump buffer), salta no mesmo frame!
+        if (inputBuffers.jump > 0) {
+          cop.isJumping = true;
+          cop.isCrouching = false;
+          cop.landingSquash = 0;
+          cop.vy = JUMP_VELOCITY;
+          inputBuffers.jump = 0;
+          sfx.jump();
+        } else {
+          cop.landingSquash = 0.17;
+          sfx.land();
+        }
       }
     } else {
       cop.y = groundY;
@@ -3867,23 +4002,56 @@
   }
 
   /* ==========================================================================
-     EVENTOS DE INTERFACE, TECLADO, TOQUE E VISIBILIDADE (REGISTRO ÚNICO)
+     EVENTOS DE INTERFACE, TECLADO, TOQUE DIRETO (0ms) E VISIBILIDADE
      ========================================================================== */
+  function refreshButtonVisualState(button) {
+    if (!button) return;
+    let pressed = false;
+    for (const entry of activeTouches.values()) {
+      if (entry.button === button) {
+        pressed = true;
+        break;
+      }
+    }
+    if (!pressed) {
+      for (const entry of activePointers.values()) {
+        if (entry.button === button) {
+          pressed = true;
+          break;
+        }
+      }
+    }
+    button.classList.toggle('is-pressed', pressed);
+  }
+
+  function findTouchButtonAtPoint(clientX, clientY) {
+    const margin = 8;
+    for (const btn of dom.touchButtons) {
+      const rect = btn.getBoundingClientRect();
+      if (
+        clientX >= rect.left - margin &&
+        clientX <= rect.right + margin &&
+        clientY >= rect.top - margin &&
+        clientY <= rect.bottom + margin
+      ) {
+        return btn;
+      }
+    }
+    return null;
+  }
+
+  function releaseTouchControl(touchId) {
+    const entry = activeTouches.get(touchId);
+    if (!entry) return;
+    activeTouches.delete(touchId);
+    refreshButtonVisualState(entry.button);
+  }
+
   function releasePointerControl(pointerId) {
     const entry = activePointers.get(pointerId);
     if (!entry) return;
     activePointers.delete(pointerId);
-
-    let stillPressed = false;
-    for (const other of activePointers.values()) {
-      if (other.button === entry.button) {
-        stillPressed = true;
-        break;
-      }
-    }
-    if (!stillPressed) {
-      entry.button.classList.remove('is-pressed');
-    }
+    refreshButtonVisualState(entry.button);
   }
 
   function toggleSound() {
@@ -3954,7 +4122,15 @@
       if (trackedKeys.has(e.code)) {
         if (state.mode === 'playing') {
           e.preventDefault();
+          const wasHeld = keysHeld.has(e.code);
           keysHeld.add(e.code);
+          if (!wasHeld) {
+            if (e.code === 'Space') triggerControlPress('jump');
+            else if (e.code === 'ArrowUp' || e.code === 'KeyW') triggerControlPress('up');
+            else if (e.code === 'ArrowDown' || e.code === 'KeyS') triggerControlPress('down');
+            else if (e.code === 'ArrowLeft' || e.code === 'KeyA') triggerControlPress('left');
+            else if (e.code === 'ArrowRight' || e.code === 'KeyD') triggerControlPress('right');
+          }
         }
       }
     });
@@ -3965,54 +4141,103 @@
       }
     });
 
+    // 1. Eventos Touch nativos (touchstart/touchmove/touchend/touchcancel) para resposta imediata 0ms em celulares
     for (const btn of dom.touchButtons) {
       btn.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      btn.addEventListener('pointerdown', (e) => {
-        if (e.pointerType === 'touch') {
-          document.body.classList.add('touch-enabled');
-        }
+      btn.addEventListener('touchstart', (e) => {
+        document.body.classList.add('touch-enabled');
+        sfx.unlock();
         e.preventDefault();
         const control = btn.getAttribute('data-control');
         if (!control) return;
 
-        try {
-          btn.setPointerCapture(e.pointerId);
-        } catch (_) {
-          // Ignora caso o navegador não suporte captura para este ponteiro
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const t = e.changedTouches[i];
+          activeTouches.set(t.identifier, { control, button: btn });
+          btn.classList.add('is-pressed');
+          triggerControlPress(control);
         }
+      }, { passive: false });
+
+      // 2. Fallback Pointer Events apenas para mouse/caneta (evita atraso de gesture disambiguation no touch mobile)
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') {
+          document.body.classList.add('touch-enabled');
+          return;
+        }
+        sfx.unlock();
+        e.preventDefault();
+        const control = btn.getAttribute('data-control');
+        if (!control) return;
 
         activePointers.set(e.pointerId, { control, button: btn });
         btn.classList.add('is-pressed');
+        triggerControlPress(control);
       });
 
       btn.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') return;
         const entry = activePointers.get(e.pointerId);
         if (!entry) return;
-        const rect = entry.button.getBoundingClientRect();
-        const margin = 6;
-        const inside =
-          e.clientX >= rect.left - margin &&
-          e.clientX <= rect.right + margin &&
-          e.clientY >= rect.top - margin &&
-          e.clientY <= rect.bottom + margin;
-        if (!inside) {
+        const targetBtn = findTouchButtonAtPoint(e.clientX, e.clientY);
+        if (targetBtn !== entry.button) {
           releasePointerControl(e.pointerId);
         }
       });
 
       btn.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'touch') return;
         releasePointerControl(e.pointerId);
       });
 
       btn.addEventListener('pointercancel', (e) => {
-        releasePointerControl(e.pointerId);
-      });
-
-      btn.addEventListener('lostpointercapture', (e) => {
+        if (e.pointerType === 'touch') return;
         releasePointerControl(e.pointerId);
       });
     }
+
+    // Acompanha movimentação e liberação de todos os dedos na tela (inclusive deslize entre Esq./Dir. ou saída do botão)
+    window.addEventListener('touchmove', (e) => {
+      if (activeTouches.size === 0) return;
+      let handled = false;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        const entry = activeTouches.get(t.identifier);
+        if (!entry) continue;
+        handled = true;
+
+        const hoveredBtn = findTouchButtonAtPoint(t.clientX, t.clientY);
+        if (!hoveredBtn) {
+          releaseTouchControl(t.identifier);
+        } else if (hoveredBtn !== entry.button) {
+          const prevBtn = entry.button;
+          const nextControl = hoveredBtn.getAttribute('data-control');
+          if (nextControl) {
+            activeTouches.set(t.identifier, { control: nextControl, button: hoveredBtn });
+            refreshButtonVisualState(prevBtn);
+            hoveredBtn.classList.add('is-pressed');
+            triggerControlPress(nextControl);
+          } else {
+            releaseTouchControl(t.identifier);
+          }
+        }
+      }
+      if (handled) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
+    const onWindowTouchEnd = (e) => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        releaseTouchControl(e.changedTouches[i].identifier);
+      }
+    };
+    window.addEventListener('touchend', onWindowTouchEnd, { passive: true });
+    window.addEventListener('touchcancel', onWindowTouchEnd, { passive: true });
+    window.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'touch') releasePointerControl(e.pointerId);
+    });
 
     window.addEventListener('pointerdown', (e) => {
       sfx.unlock();
