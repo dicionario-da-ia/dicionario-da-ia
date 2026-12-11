@@ -299,10 +299,10 @@ canvas#cena {
 
 #dpad {
   display: grid;
-  grid-template-columns: 48px 22px 48px;
-  grid-template-rows: 48px 22px 48px;
+  grid-template-columns: 48px 36px 48px;
+  grid-template-rows: 48px 36px 48px;
   gap: 0;
-  padding: 5px;
+  padding: 6px;
   border-radius: 50%;
   background: #0a183acc;
   border: 1px solid var(--borda-vidro);
@@ -453,14 +453,14 @@ canvas#cena {
   }
 
   #dpad {
-    grid-template-columns: 44px 19px 44px;
-    grid-template-rows: 44px 19px 44px;
-    padding: 4px;
+    grid-template-columns: 45px 32px 45px;
+    grid-template-rows: 45px 32px 45px;
+    padding: 5px;
   }
 
   .btn-dpad {
-    width: 44px;
-    height: 44px;
+    width: 45px;
+    height: 45px;
   }
 }
 
@@ -504,14 +504,14 @@ canvas#cena {
     border: none;
     background: #061028e6;
     border-right: 1px solid var(--borda-vidro);
-    grid-template-columns: 44px 19px 44px;
-    grid-template-rows: 44px 19px 44px;
+    grid-template-columns: 45px 32px 45px;
+    grid-template-rows: 45px 32px 45px;
     gap: 0;
   }
 
   .btn-dpad {
-    width: 44px;
-    height: 44px;
+    width: 45px;
+    height: 45px;
   }
 
   .painel-inverter {
