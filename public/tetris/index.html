@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tetris Arcade Futurista</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1 class="title">Tetris</h1>
+      <p class="subtitle">Arcade futurista &middot; funciona offline</p>
+    </header>
+
+    <section class="game" aria-label="Área de jogo">
+      <div class="board-wrap">
+        <canvas id="board" role="img" aria-label="Tabuleiro de 10 colunas por 20 linhas"></canvas>
+
+        <div class="overlay" id="overlay" hidden>
+          <div class="overlay-box" role="dialog" aria-modal="false" aria-live="polite">
+            <h2 id="overlay-title" class="overlay-title">Tetris</h2>
+            <p id="overlay-text" class="overlay-text">Complete linhas horizontais para eliminá-las.</p>
+            <p class="overlay-keys">Setas movem e giram. Espaço derruba. P pausa. Esc reinicia.</p>
+            <p class="overlay-stats" id="overlay-stats" hidden></p>
+            <button type="button" class="btn btn-primary" id="overlay-button">Iniciar jogo</button>
+            <p class="overlay-hint" id="overlay-hint" hidden>Pressione Esc para iniciar outra partida.</p>
+          </div>
+        </div>
+
+        <p class="tetris-toast" id="tetrisToast" hidden>TETIS! 4 linhas de uma vez</p>
+      </div>
+
+      <aside class="panel" aria-label="Painel de informações">
+        <section class="card card-next">
+          <h2 class="card-title">Próxima peça</h2>
+          <canvas id="preview" role="img" aria-label="Prévia da próxima peça"></canvas>
+        </section>
+
+        <dl class="stats">
+          <div class="stat">
+            <dt>Pontuação</dt>
+            <dd id="score">0</dd>
+          </div>
+          <div class="stat">
+            <dt>Recorde</dt>
+            <dd id="highScore">0</dd>
+          </div>
+          <div class="stat">
+            <dt>Nível</dt>
+            <dd id="level">1</dd>
+          </div>
+          <div class="stat">
+            <dt>Linhas</dt>
+            <dd id="lines">0</dd>
+          </div>
+          <div class="stat stat-progress">
+            <dt>Próximo nível</dt>
+            <dd>
+              <span id="levelProgress">0/10</span>
+              <span class="progress" aria-hidden="true"><span class="progress-bar" id="progressBar"></span></span>
+            </dd>
+          </div>
+        </dl>
+
+        <div class="card card-actions">
+          <button type="button" class="btn" id="btnStart" disabled>Iniciar jogo</button>
+          <button type="button" class="btn" id="btnPause" disabled>Pausar</button>
+          <button type="button" class="btn" id="btnResume" disabled>Continuar</button>
+          <button type="button" class="btn" id="btnRestart">Reiniciar</button>
+        </div>
+
+        <p class="status" id="status" role="status">Pressione Enter ou Iniciar jogo.</p>
+      </aside>
+    </section>
+
+    <section class="touch" aria-label="Controles de toque">
+      <button type="button" class="touch-btn" data-touch="left" aria-label="Mover para a esquerda">&#8592;</button>
+      <button type="button" class="touch-btn" data-touch="ccw" aria-label="Girar no sentido anti-horário">&#8634;</button>
+      <button type="button" class="touch-btn" data-touch="down" aria-label="Queda acelerada">&#8595;</button>
+      <button type="button" class="touch-btn" data-touch="drop" aria-label="Queda instantânea">Caia</button>
+      <button type="button" class="touch-btn" data-touch="cw" aria-label="Girar no sentido horário">&#8635;</button>
+      <button type="button" class="touch-btn" data-touch="right" aria-label="Mover para a direita">&#8594;</button>
+    </section>
+  </main>
+</body>
+</html>

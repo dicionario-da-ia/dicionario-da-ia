@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Neon Snake: jogo da cobrinha futurista feito com HTML, CSS e JavaScript puro." />
+  <title>Neon Snake — Arcade Futurista</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="arcade">
+    <header class="arcade__header">
+      <p class="arcade__eyebrow">Arcade System v1.0</p>
+      <h1 class="title">Neon<span>Snake</span></h1>
+      <p class="arcade__subtitle">Colete os núcleos de energia. Evite as bordas e o próprio rastro.</p>
+    </header>
+
+    <section class="hud" aria-label="Painel de placar">
+      <div class="hud__card">
+        <span class="hud__label">Pontuação</span>
+        <output id="score" class="hud__value">0</output>
+      </div>
+      <div class="hud__card">
+        <span class="hud__label">Recorde</span>
+        <output id="high-score" class="hud__value">0</output>
+      </div>
+      <div class="hud__card">
+        <span class="hud__label">Velocidade</span>
+        <output id="level" class="hud__value">1</output>
+      </div>
+      <div class="hud__card">
+        <span class="hud__label">Estado</span>
+        <output id="state" class="hud__value hud__value--state" aria-live="polite">Aguardando</output>
+      </div>
+    </section>
+
+    <div class="board" id="board" data-state="idle">
+      <canvas id="game-canvas" width="520" height="520">
+        Seu navegador não suporta canvas, necessário para jogar Neon Snake.
+      </canvas>
+
+      <div class="overlay" id="overlay-idle">
+        <div class="panel">
+          <h2 class="panel__title">Pronto para jogar?</h2>
+          <ul class="panel__list">
+            <li><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> para mover</li>
+            <li><kbd>Enter</kbd> para iniciar</li>
+            <li><kbd>Esc</kbd> reinicia a partida na hora</li>
+            <li>No celular, deslize sobre o tabuleiro</li>
+          </ul>
+          <button type="button" class="btn btn--primary" id="btn-start">Iniciar Jogo</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="overlay-game-over">
+        <div class="panel panel--danger">
+          <h2 class="panel__title">Game Over</h2>
+          <p class="panel__badge" id="record-badge" hidden>Novo recorde!</p>
+          <p class="panel__score">
+            <span>Pontuação final</span>
+            <strong id="final-score">0</strong>
+          </p>
+          <button type="button" class="btn btn--danger" id="btn-restart">Reiniciar Jogo</button>
+          <p class="panel__hint">ou pressione <kbd>Esc</kbd> para jogar novamente</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn--primary" id="btn-start-2">Iniciar Jogo</button>
+      <button type="button" class="btn btn--ghost" id="btn-restart-2">Reiniciar Jogo</button>
+    </div>
+
+    <footer class="legend">
+      <p><span class="legend__dot legend__dot--snake"></span> Cobre neon</p>
+      <p><span class="legend__dot legend__dot--food"></span> Núcleo de energia</p>
+    </footer>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
