@@ -1,707 +1,762 @@
-(function () {
+/* Neon Snake — estado, loop, render, partículas, áudio e controles por toque. */
+(() => {
   'use strict';
 
-  /* ==========================================================================
-     1. Configuração
-     ========================================================================== */
+  /* ------------------------------------------------------------------
+   * Configuração e constantes
+   * ------------------------------------------------------------------ */
   const CONFIG = Object.freeze({
-    grid: { columns: 21, rows: 21 },
-    startLength: 3,
-    baseStepMs: 145,
+    columns: 24,
+    rows: 24,
+    baseStepMs: 155,
     minStepMs: 72,
     stepReductionPerFood: 2.6,
     pointsPerFood: 10,
-    maxDeltaMs: 250,
-    maxParticles: 180,
+    storageKey: 'neonSnake.highScore',
+    maxFrameDelta: 240,
     swipeThresholdPx: 24,
-    storageKey: 'neon-snake:high-score'
+    tapSlopPx: 14,
+    tapMaxMs: 320,
+    shakeDurationMs: 320
   });
 
   const STATE = Object.freeze({ IDLE: 'idle', RUNNING: 'running', GAME_OVER: 'gameOver' });
 
   const DIRECTIONS = Object.freeze({
-    up: { name: 'up', x: 0, y: -1 },
-    down: { name: 'down', x: 0, y: 1 },
-    left: { name: 'left', x: -1, y: 0 },
-    right: { name: 'right', x: 1, y: 0 }
+    ArrowUp: { x: 0, y: -1 },
+    ArrowDown: { x: 0, y: 1 },
+    ArrowLeft: { x: -1, y: 0 },
+    ArrowRight: { x: 1, y: 0 }
   });
 
-  const KEY_TO_DIRECTION = Object.freeze({
-    ArrowUp: DIRECTIONS.up,
-    ArrowDown: DIRECTIONS.down,
-    ArrowLeft: DIRECTIONS.left,
-    ArrowRight: DIRECTIONS.right,
-    w: DIRECTIONS.up,
-    s: DIRECTIONS.down,
-    a: DIRECTIONS.left,
-    d: DIRECTIONS.right
-  });
-
-  const PALETTE = Object.freeze({
-    head: [154, 255, 205],
-    tail: [46, 196, 255],
-    bodyGlow: 'rgba(92, 255, 157, 0.30)',
-    boardTop: '#0a1226',
-    boardBottom: '#05070f',
-    gridLine: 'rgba(96, 214, 255, 0.07)',
-    edge: 'rgba(92, 255, 157, 0.16)',
-    vignette: 'rgba(0, 0, 0, 0.42)',
-    foodCore: '#ffd9ef',
-    foodMid: '#ff2fa0',
-    foodOuter: 'rgba(255, 47, 160, 0)',
-    foodRing: 'rgba(255, 130, 200, 0.45)',
-    eye: '#04101f'
-  });
-
-  const STATE_LABELS = Object.freeze({ idle: 'Aguardando', running: 'Em jogo', gameOver: 'Fim de jogo' });
-
-  const prefersReducedMotion =
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ==========================================================================
-     2. Elementos do DOM
-     ========================================================================== */
-  const elements = {
-    board: document.getElementById('board'),
-    canvas: document.getElementById('game-canvas'),
+  const UI = {
     score: document.getElementById('score'),
-    highScore: document.getElementById('high-score'),
-    level: document.getElementById('level'),
-    state: document.getElementById('state'),
-    finalScore: document.getElementById('final-score'),
-    recordBadge: document.getElementById('record-badge'),
-    btnStart: document.getElementById('btn-start'),
-    btnStartAlt: document.getElementById('btn-start-2'),
-    btnRestart: document.getElementById('btn-restart'),
-    btnRestartAlt: document.getElementById('btn-restart-2')
+    highScore: document.getElementById('highScore'),
+    speed: document.getElementById('speed'),
+    overlay: document.getElementById('overlay'),
+    overlayTitle: document.getElementById('overlayTitle'),
+    overlayText: document.getElementById('overlayText'),
+    overlayScore: document.getElementById('overlayScore'),
+    startBtn: document.getElementById('startBtn'),
+    restartBtn: document.getElementById('restartBtn'),
+    soundBtn: document.getElementById('soundBtn'),
+    stage: document.querySelector('.stage')
   };
 
-  const context = elements.canvas.getContext('2d');
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
 
-  if (!context) {
-    throw new Error('Canvas 2D indisponível neste navegador.');
-  }
+  /* ------------------------------------------------------------------
+   * Áudio — Web Audio API, sem arquivos externos
+   * ------------------------------------------------------------------ */
+  const Sound = (() => {
+    const AudioCtor = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let master = null;
+    let muted = false;
 
-  /* ==========================================================================
-     3. Persistência do recorde
-     ========================================================================== */
-  const highScoreStorage = {
-    read() {
-      try {
-        const raw = window.localStorage.getItem(CONFIG.storageKey);
-        const parsed = Number.parseInt(raw, 10);
-        return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-      } catch (error) {
-        return 0;
-      }
-    },
-    write(value) {
-      try {
-        window.localStorage.setItem(CONFIG.storageKey, String(value));
-      } catch (error) {
-        /* Armazenamento indisponível (modo privado/bloqueado): jogo segue funcionando. */
-      }
-    }
+    const ensure = () => {
+      if (audioCtx || !AudioCtor) return audioCtx;
+      audioCtx = new AudioCtor();
+      master = audioCtx.createGain();
+      master.gain.value = 0.32;
+      master.connect(audioCtx.destination);
+      return audioCtx;
+    };
+
+    const unlock = () => {
+      const context = ensure();
+      if (context && context.state === 'suspended') context.resume();
+    };
+
+    const tone = ({ type = 'triangle', from, to, duration, gain = 0.5, delay = 0 }) => {
+      if (muted) return;
+      const context = ensure();
+      if (!context) return;
+
+      const start = context.currentTime + delay;
+      const osc = context.createOscillator();
+      const envelope = context.createGain();
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, start);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), start + duration);
+
+      envelope.gain.setValueAtTime(0.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(gain, start + 0.012);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(envelope).connect(master);
+      osc.start(start);
+      osc.stop(start + duration + 0.05);
+    };
+
+    const noise = ({ duration, gain = 0.4, cutoff = 1200, delay = 0 }) => {
+      if (muted) return;
+      const context = ensure();
+      if (!context) return;
+
+      const start = context.currentTime + delay;
+      const frames = Math.floor(context.sampleRate * duration);
+      const buffer = context.createBuffer(1, frames, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < frames; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / frames);
+
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(cutoff, start);
+      filter.frequency.exponentialRampToValueAtTime(120, start + duration);
+
+      const envelope = context.createGain();
+      envelope.gain.setValueAtTime(gain, start);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      source.connect(filter).connect(envelope).connect(master);
+      source.start(start);
+      source.stop(start + duration + 0.05);
+    };
+
+    return {
+      unlock,
+      eat: () => {
+        tone({ type: 'square', from: 520, to: 980, duration: 0.09, gain: 0.32 });
+        tone({ type: 'triangle', from: 1240, to: 1760, duration: 0.12, gain: 0.18, delay: 0.05 });
+      },
+      death: () => {
+        tone({ type: 'sawtooth', from: 320, to: 60, duration: 0.55, gain: 0.35 });
+        tone({ type: 'square', from: 180, to: 40, duration: 0.4, gain: 0.22, delay: 0.06 });
+        noise({ duration: 0.45, gain: 0.3, cutoff: 1800 });
+      },
+      start: () => {
+        tone({ type: 'triangle', from: 440, to: 660, duration: 0.08, gain: 0.24 });
+        tone({ type: 'triangle', from: 660, to: 990, duration: 0.1, gain: 0.22, delay: 0.08 });
+      },
+      toggleMute: () => {
+        muted = !muted;
+        unlock();
+        return muted;
+      },
+      isMuted: () => muted
+    };
+  })();
+
+  const haptic = (pattern) => {
+    if (typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
   };
 
-  /* ==========================================================================
-     4. Estado do jogo
-     ========================================================================== */
+  /* ------------------------------------------------------------------
+   * Estado do jogo
+   * ------------------------------------------------------------------ */
   const game = {
     state: STATE.IDLE,
     snake: [],
     previousSnake: [],
-    direction: DIRECTIONS.right,
-    directionQueue: [],
+    direction: { x: 1, y: 0 },
+    queuedDirections: [],
     food: null,
     score: 0,
-    highScore: highScoreStorage.read(),
+    foodsEaten: 0,
+    highScore: 0,
     stepMs: CONFIG.baseStepMs,
-    foodsEaten: 0
+    accumulator: 0,
+    lastTimestamp: 0
   };
 
-  const view = { cellSize: 0, boardSize: 0 };
   const particles = [];
+  const shake = { remainingMs: 0 };
 
-  const timing = { lastTimestamp: 0, accumulator: 0, animationFrameId: null };
-  let lastHud = { score: null, highScore: null, level: null, state: null };
+  let frameId = null;
 
-  /* ==========================================================================
-     5. Utilidades matemáticas e de desenho
-     ========================================================================== */
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-  const lerp = (from, to, amount) => from + (to - from) * amount;
+  /* ------------------------------------------------------------------
+   * Utilidades
+   * ------------------------------------------------------------------ */
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = (t) => Math.min(1, Math.max(0, t));
+  const randomRange = (min, max) => min + Math.random() * (max - min);
 
-  const randomInt = (maxExclusive) => {
-    if (maxExclusive <= 0) return 0;
-    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-      const buffer = new Uint32Array(1);
-      crypto.getRandomValues(buffer);
-      return buffer[0] % maxExclusive;
+  const readHighScore = () => {
+    try {
+      const value = Number.parseInt(localStorage.getItem(CONFIG.storageKey) ?? '0', 10);
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    } catch {
+      return 0;
     }
-    return Math.floor(Math.random() * maxExclusive);
   };
 
-  const mixColor = (from, to, amount) => {
-    const r = Math.round(lerp(from[0], to[0], amount));
-    const g = Math.round(lerp(from[1], to[1], amount));
-    const b = Math.round(lerp(from[2], to[2], amount));
-    return 'rgb(' + r + ', ' + g + ', ' + b + ')';
+  const writeHighScore = (value) => {
+    try {
+      localStorage.setItem(CONFIG.storageKey, String(value));
+    } catch {
+      /* Armazenamento indisponível: o recorde fica apenas em memória. */
+    }
   };
 
-  function roundedRectPath(target, x, y, width, height, radius) {
-    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
-    target.beginPath();
-    target.moveTo(x + r, y);
-    target.arcTo(x + width, y, x + width, y + height, r);
-    target.arcTo(x + width, y + height, x, y + height, r);
-    target.arcTo(x, y + height, x, y, r);
-    target.arcTo(x, y, x + width, y, r);
-    target.closePath();
-  }
+  /* ------------------------------------------------------------------
+   * Partículas
+   * ------------------------------------------------------------------ */
+  const burst = (cell, { count, hue, speed, life, size }) => {
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count + randomRange(-0.22, 0.22);
+      const velocity = randomRange(speed * 0.45, speed);
+      particles.push({
+        x: cell.x + 0.5,
+        y: cell.y + 0.5,
+        vx: Math.cos(angle) * velocity,
+        vy: Math.sin(angle) * velocity,
+        life: 0,
+        maxLife: randomRange(life * 0.6, life),
+        size: randomRange(size * 0.55, size),
+        hue: hue + randomRange(-14, 14)
+      });
+    }
+  };
 
-  /* ==========================================================================
-     6. Layout responsivo do canvas
-     ========================================================================== */
-  function resizeCanvas() {
-    const rect = elements.canvas.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
+  const updateParticles = (deltaSeconds) => {
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
+      p.life += deltaSeconds;
+      if (p.life >= p.maxLife) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * deltaSeconds;
+      p.y += p.vy * deltaSeconds;
+      p.vx -= p.vx * 3.4 * deltaSeconds;
+      p.vy -= p.vy * 3.4 * deltaSeconds;
+    }
+  };
 
-    const devicePixelRatio = clamp(window.devicePixelRatio || 1, 1, 2);
-    const width = Math.round(rect.width * devicePixelRatio);
-    const height = Math.round(rect.height * devicePixelRatio);
+  const drawParticles = () => {
+    const cell = canvas.width / CONFIG.columns;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
 
-    if (elements.canvas.width !== width || elements.canvas.height !== height) {
-      elements.canvas.width = width;
-      elements.canvas.height = height;
+    for (const p of particles) {
+      const t = 1 - p.life / p.maxLife;
+      ctx.fillStyle = `hsla(${p.hue} 100% 66% / ${t.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x * cell, p.y * cell, p.size * cell * t, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    context.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-    view.boardSize = Math.min(rect.width, rect.height);
-    view.cellSize = view.boardSize / CONFIG.grid.columns;
-  }
+    ctx.restore();
+  };
 
-  /* ==========================================================================
-     7. HUD
-     ========================================================================== */
-  function bump(element) {
-    if (prefersReducedMotion) return;
-    element.classList.remove('is-bumped');
-    void element.offsetWidth; /* reinicia a animação CSS */
-    element.classList.add('is-bumped');
-  }
+  /* ------------------------------------------------------------------
+   * Lógica
+   * ------------------------------------------------------------------ */
+  const resetGame = () => {
+    const centerX = Math.floor(CONFIG.columns / 2);
+    const centerY = Math.floor(CONFIG.rows / 2);
 
-  function renderHud(force) {
-    const level = Math.floor((CONFIG.baseStepMs - game.stepMs) / CONFIG.stepReductionPerFood) + 1;
-
-    if (force || game.score !== lastHud.score) {
-      elements.score.value = String(game.score);
-      lastHud.score = game.score;
-    }
-    if (force || game.highScore !== lastHud.highScore) {
-      elements.highScore.value = String(game.highScore);
-      lastHud.highScore = game.highScore;
-    }
-    if (force || level !== lastHud.level) {
-      elements.level.value = String(level);
-      lastHud.level = level;
-    }
-    if (force || game.state !== lastHud.state) {
-      elements.state.value = STATE_LABELS[game.state];
-      lastHud.state = game.state;
-    }
-  }
-
-  /* ==========================================================================
-     8. Ciclo de vida dos estados
-     ========================================================================== */
-  function setState(nextState) {
-    game.state = nextState;
-    elements.board.dataset.state = nextState;
-    renderHud(false);
-  }
-
-  function resetGame() {
-    const centerX = Math.floor(CONFIG.grid.columns / 2);
-    const centerY = Math.floor(CONFIG.grid.rows / 2);
-
-    game.snake = [];
-    for (let offset = 0; offset < CONFIG.startLength; offset += 1) {
-      game.snake.push({ x: centerX - offset, y: centerY });
-    }
-
-    game.previousSnake = game.snake.map(function (segment) { return { x: segment.x, y: segment.y }; });
-    game.direction = DIRECTIONS.right;
-    game.directionQueue = [];
+    game.snake = [
+      { x: centerX - 1, y: centerY },
+      { x: centerX - 2, y: centerY },
+      { x: centerX - 3, y: centerY }
+    ];
+    game.previousSnake = game.snake.map((segment) => ({ ...segment }));
+    game.direction = { x: 1, y: 0 };
+    game.queuedDirections = [];
     game.score = 0;
     game.foodsEaten = 0;
     game.stepMs = CONFIG.baseStepMs;
+    game.accumulator = 0;
     game.food = spawnFood();
-
     particles.length = 0;
-    timing.accumulator = 0;
-    timing.lastTimestamp = 0;
+    shake.remainingMs = 0;
+    updateHud();
+  };
 
-    elements.recordBadge.hidden = true;
-    renderHud(true);
-  }
-
-  function startGame() {
-    resetGame();
-    setState(STATE.RUNNING);
-    startLoop();
-  }
-
-  function endGame(reason) {
-    if (game.state !== STATE.RUNNING) return;
-
-    setState(STATE.GAME_OVER);
-    spawnBurst(game.snake[0], reason === 'win' ? PALETTE.foodCore : [255, 120, 180], 26);
-
-    const isNewRecord = game.score > game.highScore;
-    if (isNewRecord) {
-      game.highScore = game.score;
-      highScoreStorage.write(game.highScore);
-    }
-
-    elements.finalScore.value = String(game.score);
-    elements.recordBadge.hidden = !isNewRecord;
-    renderHud(true);
-
-    if (!prefersReducedMotion) {
-      elements.board.classList.add('is-shaking');
-      elements.board.addEventListener('animationend', function handler() {
-        elements.board.classList.remove('is-shaking');
-        elements.board.removeEventListener('animationend', handler);
-      });
-    }
-  }
-
-  /* ==========================================================================
-     9. Lógica do jogo
-     ========================================================================== */
-  function isInsideGrid(cell) {
-    return cell.x >= 0 && cell.x < CONFIG.grid.columns && cell.y >= 0 && cell.y < CONFIG.grid.rows;
-  }
-
-  function isOccupied(cell) {
-    return game.snake.some(function (segment) { return segment.x === cell.x && segment.y === cell.y; });
-  }
-
-  function spawnFood() {
+  const spawnFood = () => {
+    const occupied = new Set(game.snake.map((segment) => `${segment.x}:${segment.y}`));
     const freeCells = [];
-    for (let y = 0; y < CONFIG.grid.rows; y += 1) {
-      for (let x = 0; x < CONFIG.grid.columns; x += 1) {
-        if (!isOccupied({ x: x, y: y })) freeCells.push({ x: x, y: y });
+
+    for (let y = 0; y < CONFIG.rows; y += 1) {
+      for (let x = 0; x < CONFIG.columns; x += 1) {
+        if (!occupied.has(`${x}:${y}`)) freeCells.push({ x, y });
       }
     }
+
     if (freeCells.length === 0) return null;
-    return freeCells[randomInt(freeCells.length)];
-  }
+    return freeCells[Math.floor(Math.random() * freeCells.length)];
+  };
 
-  function queueDirection(direction) {
-    if (!direction || game.state !== STATE.RUNNING) return;
+  const isOutOfBounds = ({ x, y }) =>
+    x < 0 || y < 0 || x >= CONFIG.columns || y >= CONFIG.rows;
 
-    const reference = game.directionQueue.length > 0
-      ? game.directionQueue[game.directionQueue.length - 1]
-      : game.direction;
+  const hitsSnakeBody = (cell, eatsFood) => {
+    // Sem comer, a cauda avança e a última célula deixa de ser obstáculo.
+    const limit = eatsFood ? game.snake.length : game.snake.length - 1;
+    for (let i = 0; i < limit; i += 1) {
+      if (game.snake[i].x === cell.x && game.snake[i].y === cell.y) return true;
+    }
+    return false;
+  };
 
-    /* Bloqueia reversão instantânea e entradas repetidas. */
-    if (direction.x === -reference.x && direction.y === -reference.y) return;
-    if (direction.x === reference.x && direction.y === reference.y) return;
-    if (game.directionQueue.length >= 2) return;
+  const queueDirection = (next) => {
+    const reference =
+      game.queuedDirections.length > 0
+        ? game.queuedDirections[game.queuedDirections.length - 1]
+        : game.direction;
 
-    game.directionQueue.push(direction);
-  }
+    const isReversal = next.x === -reference.x && next.y === -reference.y;
+    const isSame = next.x === reference.x && next.y === reference.y;
+    if (isReversal || isSame || game.queuedDirections.length >= 2) return;
 
-  function step() {
-    if (game.directionQueue.length > 0) {
-      game.direction = game.directionQueue.shift();
+    game.queuedDirections.push(next);
+  };
+
+  const step = () => {
+    if (game.queuedDirections.length > 0) {
+      game.direction = game.queuedDirections.shift();
     }
 
     const head = game.snake[0];
     const next = { x: head.x + game.direction.x, y: head.y + game.direction.y };
+    const eatsFood = Boolean(game.food) && next.x === game.food.x && next.y === game.food.y;
 
-    if (!isInsideGrid(next)) {
-      endGame('wall');
+    if (isOutOfBounds(next) || hitsSnakeBody(next, eatsFood)) {
+      endGame();
       return;
     }
 
-    const willGrow = Boolean(game.food) && next.x === game.food.x && next.y === game.food.y;
-
-    /* Sem crescimento a cauda abandona a célula atual, então ela não conta como colisão. */
-    const selfCollision = game.snake.some(function (segment, index) {
-      if (!willGrow && index === game.snake.length - 1) return false;
-      return segment.x === next.x && segment.y === next.y;
-    });
-
-    if (selfCollision) {
-      endGame('self');
-      return;
-    }
-
-    game.previousSnake = game.snake.map(function (segment) { return { x: segment.x, y: segment.y }; });
+    game.previousSnake = game.snake.map((segment) => ({ ...segment }));
     game.snake.unshift(next);
 
-    if (willGrow) {
+    if (eatsFood) {
+      const consumedAt = { ...next };
       game.score += CONFIG.pointsPerFood;
       game.foodsEaten += 1;
-      game.stepMs = Math.max(CONFIG.minStepMs, CONFIG.baseStepMs - game.foodsEaten * CONFIG.stepReductionPerFood);
-      spawnFoodBurst(game.food);
+      game.stepMs = Math.max(
+        CONFIG.minStepMs,
+        CONFIG.baseStepMs - game.foodsEaten * CONFIG.stepReductionPerFood
+      );
       game.food = spawnFood();
-      renderHud(false);
-      bump(elements.score);
-      if (game.food === null) endGame('win');
+
+      burst(consumedAt, { count: 18, hue: 330, speed: 9, life: 0.55, size: 0.16 });
+      Sound.eat();
+      haptic(12);
+      updateHud();
     } else {
       game.snake.pop();
     }
-  }
+  };
 
-  /* ==========================================================================
-     10. Loop principal (uma única instância de requestAnimationFrame)
-     ========================================================================== */
-  function loop(timestamp) {
-    timing.animationFrameId = window.requestAnimationFrame(loop);
+  /* ------------------------------------------------------------------
+   * Estados / interface
+   * ------------------------------------------------------------------ */
+  const updateHud = () => {
+    UI.score.textContent = String(game.score);
+    UI.highScore.textContent = String(game.highScore);
+    const speedFactor = CONFIG.baseStepMs / game.stepMs;
+    UI.speed.textContent = `${speedFactor.toFixed(1)}×`;
+  };
 
-    if (timing.lastTimestamp === 0) {
-      timing.lastTimestamp = timestamp;
-      render(timestamp, 1);
+  const setOverlay = (mode) => {
+    if (mode === 'hidden') {
+      UI.overlay.classList.add('is-hidden');
+      UI.overlay.hidden = true;
       return;
     }
 
-    const deltaMs = clamp(timestamp - timing.lastTimestamp, 0, CONFIG.maxDeltaMs);
-    timing.lastTimestamp = timestamp;
+    UI.overlay.hidden = false;
+    UI.overlayTitle.classList.toggle('overlay__title--danger', mode === 'gameOver');
+    UI.startBtn.hidden = mode !== 'idle';
+    UI.restartBtn.hidden = mode !== 'gameOver';
+    UI.overlayScore.hidden = mode !== 'gameOver';
 
-    if (game.state === STATE.RUNNING) {
-      timing.accumulator += deltaMs;
-      let guard = 0;
-      while (game.state === STATE.RUNNING && timing.accumulator >= game.stepMs && guard < 5) {
-        timing.accumulator -= game.stepMs;
-        guard += 1;
-        step();
-      }
-      if (game.state !== STATE.RUNNING) timing.accumulator = 0;
+    if (mode === 'idle') {
+      UI.overlayTitle.textContent = 'Neon Snake';
+      UI.overlayText.textContent =
+        'Deslize o dedo na tela para pilotar a cobra (setas também funcionam). Cada fruta aumenta seu tamanho e a velocidade.';
+    } else {
+      const record = game.score >= game.highScore && game.score > 0 ? '<em>Novo recorde!</em>' : '';
+      UI.overlayTitle.textContent = 'Game Over';
+      UI.overlayText.textContent = 'A cobra colidiu. Toque na tela para jogar de novo.';
+      UI.overlayScore.innerHTML = `Pontuação final: <strong>${game.score}</strong>${record}`;
     }
 
-    render(timestamp, deltaMs);
-  }
+    requestAnimationFrame(() => UI.overlay.classList.remove('is-hidden'));
+  };
 
-  function startLoop() {
-    if (timing.animationFrameId !== null) return;
-    timing.lastTimestamp = 0;
-    timing.animationFrameId = window.requestAnimationFrame(loop);
-  }
+  const startGame = () => {
+    resetGame();
+    game.state = STATE.RUNNING;
+    setOverlay('hidden');
+    updateHud();
+    Sound.unlock();
+    Sound.start();
+  };
 
-  function stopLoop() {
-    if (timing.animationFrameId === null) return;
-    window.cancelAnimationFrame(timing.animationFrameId);
-    timing.animationFrameId = null;
-  }
+  const endGame = () => {
+    game.state = STATE.GAME_OVER;
+    game.accumulator = 0;
 
-  /* ==========================================================================
-     11. Partículas
-     ========================================================================== */
-  function spawnParticles(cell, count, color) {
-    for (let i = 0; i < count && particles.length < CONFIG.maxParticles; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const speed = view.cellSize * (1.6 + Math.random() * 3.2);
-      particles.push({
-        x: (cell.x + 0.5) * view.cellSize,
-        y: (cell.y + 0.5) * view.cellSize,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        life: 320 + Math.random() * 380,
-        maxLife: 700,
-        size: view.cellSize * (0.08 + Math.random() * 0.1),
-        color: color
-      });
+    if (game.score > game.highScore) {
+      game.highScore = game.score;
+      writeHighScore(game.highScore);
     }
-  }
 
-  const spawnBurst = (cell, color, count) => spawnParticles(cell, count, color);
-  const spawnFoodBurst = (cell) => spawnParticles(cell, 14, PALETTE.foodMid);
+    burst(game.snake[0], { count: 26, hue: 158, speed: 12, life: 0.75, size: 0.2 });
+    shake.remainingMs = CONFIG.shakeDurationMs;
+    Sound.death();
+    haptic([30, 40, 60]);
 
-  function updateParticles(deltaMs) {
-    const seconds = deltaMs / 1000;
-    for (let i = particles.length - 1; i >= 0; i -= 1) {
-      const particle = particles[i];
-      particle.life -= deltaMs;
-      if (particle.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
-      particle.x += particle.vx * seconds;
-      particle.y += particle.vy * seconds;
-      particle.vx *= 0.96;
-      particle.vy *= 0.96;
+    updateHud();
+    setOverlay('gameOver');
+  };
+
+  /* ------------------------------------------------------------------
+   * Renderização
+   * ------------------------------------------------------------------ */
+  const fitCanvas = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssSize = canvas.clientWidth || canvas.parentElement.clientWidth || 600;
+    const size = Math.max(1, Math.round(cssSize * dpr));
+
+    if (canvas.width !== size || canvas.height !== size) {
+      canvas.width = size;
+      canvas.height = size;
     }
-  }
+  };
 
-  function drawParticles(target) {
-    if (particles.length === 0) return;
-    target.save();
-    target.globalCompositeOperation = 'lighter';
-    for (const particle of particles) {
-      const ratio = clamp(particle.life / particle.maxLife, 0, 1);
-      target.globalAlpha = ratio;
-      target.fillStyle = particle.color;
-      target.beginPath();
-      target.arc(particle.x, particle.y, particle.size * (0.5 + ratio), 0, Math.PI * 2);
-      target.fill();
+  const roundedRect = (x, y, width, height, radius) => {
+    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + width, y, x + width, y + height, r);
+    ctx.arcTo(x + width, y + height, x, y + height, r);
+    ctx.arcTo(x, y + height, x, y, r);
+    ctx.arcTo(x, y, x + width, y, r);
+    ctx.closePath();
+  };
+
+  const drawBackground = () => {
+    const { width, height } = canvas;
+    const cell = width / CONFIG.columns;
+
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#080f20');
+    gradient.addColorStop(1, '#03060e');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.lineWidth = Math.max(1, cell * 0.03);
+    ctx.strokeStyle = 'rgba(94, 234, 255, 0.06)';
+    ctx.beginPath();
+    for (let i = 1; i < CONFIG.columns; i += 1) {
+      const p = Math.round(i * cell) + 0.5;
+      ctx.moveTo(p, 0);
+      ctx.lineTo(p, height);
+      ctx.moveTo(0, p);
+      ctx.lineTo(width, p);
     }
-    target.restore();
-  }
+    ctx.stroke();
+  };
 
-  /* ==========================================================================
-     12. Renderização
-     ========================================================================== */
-  function drawBackground(target) {
-    const size = view.boardSize;
-    const cell = view.cellSize;
-
-    const gradient = target.createLinearGradient(0, 0, size, size);
-    gradient.addColorStop(0, PALETTE.boardTop);
-    gradient.addColorStop(1, PALETTE.boardBottom);
-    target.fillStyle = gradient;
-    target.fillRect(0, 0, size, size);
-
-    target.beginPath();
-    for (let column = 1; column < CONFIG.grid.columns; column += 1) {
-      const offset = Math.round(column * cell) + 0.5;
-      target.moveTo(offset, 0);
-      target.lineTo(offset, size);
-    }
-    for (let row = 1; row < CONFIG.grid.rows; row += 1) {
-      const offset = Math.round(row * cell) + 0.5;
-      target.moveTo(0, offset);
-      target.lineTo(size, offset);
-    }
-    target.strokeStyle = PALETTE.gridLine;
-    target.lineWidth = 1;
-    target.stroke();
-  }
-
-  function drawFood(target, time) {
+  const drawFood = (time) => {
     if (!game.food) return;
 
-    const pulse = prefersReducedMotion ? 1 : 1 + Math.sin(time / 260) * 0.12;
-    const cell = view.cellSize;
-    const centerX = (game.food.x + 0.5) * cell;
-    const centerY = (game.food.y + 0.5) * cell;
-    const radius = cell * 0.32 * pulse;
+    const cell = canvas.width / CONFIG.columns;
+    const pulse = (Math.sin(time / 260) + 1) / 2;
+    const radius = cell * (0.26 + pulse * 0.09);
+    const cx = (game.food.x + 0.5) * cell;
+    const cy = (game.food.y + 0.5) * cell;
 
-    const halo = target.createRadialGradient(centerX, centerY, radius * 0.4, centerX, centerY, radius * 2.6);
-    halo.addColorStop(0, 'rgba(255, 47, 160, 0.35)');
-    halo.addColorStop(1, PALETTE.foodOuter);
-    target.fillStyle = halo;
-    target.beginPath();
-    target.arc(centerX, centerY, radius * 2.6, 0, Math.PI * 2);
-    target.fill();
+    const halo = ctx.createRadialGradient(cx, cy, radius * 0.4, cx, cy, radius * 3.2);
+    halo.addColorStop(0, 'rgba(255, 77, 157, 0.38)');
+    halo.addColorStop(1, 'rgba(255, 77, 157, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 3.2, 0, Math.PI * 2);
+    ctx.fill();
 
-    const body = target.createRadialGradient(
-      centerX - radius * 0.3, centerY - radius * 0.35, radius * 0.15,
-      centerX, centerY, radius
-    );
-    body.addColorStop(0, PALETTE.foodCore);
-    body.addColorStop(0.55, PALETTE.foodMid);
-    body.addColorStop(1, '#b4116b');
+    ctx.save();
+    ctx.shadowColor = 'rgba(255, 77, 157, 0.9)';
+    ctx.shadowBlur = cell * 0.9;
+    ctx.fillStyle = '#ff5fa8';
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-    target.save();
-    target.shadowColor = PALETTE.foodMid;
-    target.shadowBlur = cell * 0.7;
-    target.fillStyle = body;
-    target.beginPath();
-    target.arc(centerX, centerY, radius, 0, Math.PI * 2);
-    target.fill();
-    target.restore();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.arc(cx - radius * 0.28, cy - radius * 0.3, radius * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+  };
 
-    target.strokeStyle = PALETTE.foodRing;
-    target.lineWidth = Math.max(1, cell * 0.05);
-    target.beginPath();
-    target.arc(centerX, centerY, radius * (1.35 + (1 - pulse) * 0.8), 0, Math.PI * 2);
-    target.stroke();
-  }
+  const getRenderedSegments = (alpha) => {
+    return game.snake.map((segment, index) => {
+      const from = index === 0
+        ? (game.previousSnake[0] ?? segment)
+        : (game.previousSnake[index - 1] ?? segment);
 
-  function getRenderPoints(alpha) {
-    const points = [];
-    for (let i = 0; i < game.snake.length; i += 1) {
-      const to = game.snake[i];
-      const from = game.previousSnake[i] || game.previousSnake[game.previousSnake.length - 1] || to;
-      points.push({
-        x: (lerp(from.x, to.x, alpha) + 0.5) * view.cellSize,
-        y: (lerp(from.y, to.y, alpha) + 0.5) * view.cellSize
-      });
-    }
-    return points;
-  }
+      return {
+        x: lerp(from.x, segment.x, alpha),
+        y: lerp(from.y, segment.y, alpha)
+      };
+    });
+  };
 
-  function drawSnake(target, points) {
-    const cell = view.cellSize;
-    const thickness = cell * 0.76;
+  const drawSnake = (alpha) => {
+    const cell = canvas.width / CONFIG.columns;
+    const segments = getRenderedSegments(alpha);
+    if (segments.length === 0) return;
 
-    if (points.length === 1) {
-      points = [points[0], { x: points[0].x + 0.01, y: points[0].y }];
-    }
+    const inset = cell * 0.08;
+    const radius = cell * 0.32;
+    const isRunning = game.state === STATE.RUNNING;
 
-    target.save();
-    target.lineCap = 'round';
-    target.lineJoin = 'round';
+    ctx.save();
+    ctx.shadowColor = isRunning ? 'rgba(69, 255, 176, 0.55)' : 'rgba(69, 255, 176, 0.28)';
+    ctx.shadowBlur = cell * (isRunning ? 0.85 : 0.5);
 
-    /* Halo: caminho completo com brilho. */
-    target.beginPath();
-    target.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i += 1) target.lineTo(points[i].x, points[i].y);
-    target.strokeStyle = PALETTE.bodyGlow;
-    target.lineWidth = thickness;
-    target.shadowColor = 'rgba(92, 255, 157, 0.55)';
-    target.shadowBlur = cell * 0.9;
-    target.stroke();
-    target.shadowBlur = 0;
-
-    /* Corpo com gradiente cabeça -> cauda. */
-    for (let i = 0; i < points.length - 1; i += 1) {
-      const amount = points.length > 2 ? i / (points.length - 2) : 0;
-      target.strokeStyle = mixColor(PALETTE.head, PALETTE.tail, clamp(amount, 0, 1));
-      target.lineWidth = thickness * (1 - 0.18 * clamp(amount, 0, 1));
-      target.beginPath();
-      target.moveTo(points[i].x, points[i].y);
-      target.lineTo(points[i + 1].x, points[i + 1].y);
-      target.stroke();
-    }
-
-    /* Olhos da cabeça. */
-    const head = points[0];
-    const eyeOffset = thickness * 0.2;
-    const eyeRadius = Math.max(1.2, thickness * 0.12);
-    const perpendicular = { x: -game.direction.y, y: game.direction.x };
-    const forward = { x: game.direction.x * cell * 0.12, y: game.direction.y * cell * 0.12 };
-
-    target.fillStyle = PALETTE.eye;
-    for (const side of [-1, 1]) {
-      target.beginPath();
-      target.arc(
-        head.x + forward.x + perpendicular.x * eyeOffset * side,
-        head.y + forward.y + perpendicular.y * eyeOffset * side,
-        eyeRadius, 0, Math.PI * 2
+    for (let i = segments.length - 1; i >= 1; i -= 1) {
+      const t = i / segments.length;
+      const size = cell * (0.9 - t * 0.16);
+      const offset = (cell - size) / 2;
+      ctx.fillStyle = `hsl(${156 + t * 26} 100% ${58 - t * 16}%)`;
+      roundedRect(
+        segments[i].x * cell + offset + inset,
+        segments[i].y * cell + offset + inset,
+        size - inset * 2,
+        size - inset * 2,
+        radius
       );
-      target.fill();
+      ctx.fill();
     }
 
-    target.restore();
-  }
+    const head = segments[0];
+    ctx.fillStyle = '#7dffd0';
+    roundedRect(head.x * cell + inset, head.y * cell + inset, cell - inset * 2, cell - inset * 2, radius * 1.15);
+    ctx.fill();
+    ctx.restore();
 
-  function drawFrame(target) {
-    target.strokeStyle = PALETTE.edge;
-    target.lineWidth = 2;
-    roundedRectPath(target, 1, 1, view.boardSize - 2, view.boardSize - 2, Math.min(16, view.cellSize));
-    target.stroke();
-  }
+    drawEyes(head, cell);
+  };
 
-  function render(timestamp, deltaMs) {
-    if (view.cellSize <= 0) return;
+  const drawEyes = (head, cell) => {
+    const { x: dx, y: dy } = game.direction;
+    const forward = cell * 0.2;
+    const lateral = cell * 0.17;
+    const eyeRadius = cell * 0.085;
 
-    const alpha = game.state === STATE.RUNNING ? clamp(timing.accumulator / game.stepMs, 0, 1) : 1;
+    ctx.fillStyle = '#04120c';
+    for (const sign of [-1, 1]) {
+      const cx = (head.x + 0.5) * cell + dx * forward + (dy !== 0 ? sign * lateral : 0);
+      const cy = (head.y + 0.5) * cell + dy * forward + (dx !== 0 ? sign * lateral : 0);
+      ctx.beginPath();
+      ctx.arc(cx, cy, eyeRadius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
 
-    context.clearRect(0, 0, view.boardSize, view.boardSize);
-    drawBackground(context);
-    drawFood(context, timestamp);
-    drawSnake(context, getRenderPoints(alpha));
-    updateParticles(deltaMs);
-    drawParticles(context);
-    drawFrame(context);
-  }
+  const drawVignette = () => {
+    const { width, height } = canvas;
+    const gradient = ctx.createRadialGradient(
+      width / 2, height / 2, Math.min(width, height) * 0.28,
+      width / 2, height / 2, Math.max(width, height) * 0.72
+    );
+    gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(1, 'rgba(0, 0, 0, 0.5)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  };
 
-  /* ==========================================================================
-     13. Entrada (teclado, botões e gestos)
-     ========================================================================== */
-  function handleKeyDown(event) {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const render = (alpha, time, deltaMs) => {
+    fitCanvas();
+    ctx.save();
 
-    const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+    if (shake.remainingMs > 0) {
+      const intensity = (shake.remainingMs / CONFIG.shakeDurationMs) * canvas.width * 0.018;
+      shake.remainingMs = Math.max(0, shake.remainingMs - deltaMs);
+      ctx.translate(randomRange(-intensity, intensity), randomRange(-intensity, intensity));
+    }
 
-    if (key === 'Enter') {
-      if (game.state !== STATE.RUNNING) {
-        event.preventDefault(); /* evita o clique duplicado no botão focado */
-        startGame();
+    drawBackground();
+    drawFood(time);
+    drawParticles();
+    drawSnake(alpha);
+    ctx.restore();
+
+    drawVignette();
+  };
+
+  /* ------------------------------------------------------------------
+   * Loop — única instância de requestAnimationFrame
+   * ------------------------------------------------------------------ */
+  const frame = (timestamp) => {
+    frameId = requestAnimationFrame(frame);
+
+    if (game.lastTimestamp === 0) game.lastTimestamp = timestamp;
+    let delta = timestamp - game.lastTimestamp;
+    game.lastTimestamp = timestamp;
+    if (delta > CONFIG.maxFrameDelta) delta = CONFIG.maxFrameDelta;
+
+    if (game.state === STATE.RUNNING) {
+      game.accumulator += delta;
+      while (game.accumulator >= game.stepMs) {
+        game.accumulator -= game.stepMs;
+        step();
+        if (game.state !== STATE.RUNNING) {
+          game.accumulator = 0;
+          break;
+        }
       }
+    }
+
+    updateParticles(Math.min(delta, CONFIG.maxFrameDelta) / 1000);
+    const alpha = game.state === STATE.RUNNING ? clamp01(game.accumulator / game.stepMs) : 1;
+    render(alpha, timestamp, delta);
+  };
+
+  const startLoop = () => {
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    game.lastTimestamp = 0;
+    frameId = requestAnimationFrame(frame);
+  };
+
+  /* ------------------------------------------------------------------
+   * Entrada — teclado
+   * ------------------------------------------------------------------ */
+  const syncSoundButton = () => {
+    const muted = Sound.isMuted();
+    UI.soundBtn.textContent = muted ? 'Som Off' : 'Som On';
+    UI.soundBtn.setAttribute('aria-pressed', String(!muted));
+  };
+
+  const isGameplayKey = (code) =>
+    code === 'Enter' || code === 'Escape' || code === 'KeyM' || code in DIRECTIONS;
+
+  const handleKeyDown = (event) => {
+    if (!isGameplayKey(event.code)) return;
+    event.preventDefault();
+
+    if (event.code === 'Enter') {
+      if (game.state !== STATE.RUNNING) startGame();
       return;
     }
-
-    if (key === 'Escape') {
-      event.preventDefault();
+    if (event.code === 'Escape') {
       startGame();
       return;
     }
+    if (event.code === 'KeyM') {
+      Sound.toggleMute();
+      syncSoundButton();
+      return;
+    }
+    if (game.state !== STATE.RUNNING) return;
+    queueDirection(DIRECTIONS[event.code]);
+  };
 
-    const direction = KEY_TO_DIRECTION[key];
-    if (!direction) return;
+  /* ------------------------------------------------------------------
+   * Entrada — toque (swipe para dirigir, toque para iniciar)
+   * ------------------------------------------------------------------ */
+  let activeTouch = null;
 
-    event.preventDefault(); /* impede o scroll da página com as setas */
-    queueDirection(direction);
-  }
+  const isButtonTarget = (target) => target instanceof Element && Boolean(target.closest('button'));
 
-  let swipeStart = null;
-
-  function handlePointerDown(event) {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    swipeStart = { x: event.clientX, y: event.clientY };
-  }
-
-  function handlePointerUp(event) {
-    if (!swipeStart) return;
-    const deltaX = event.clientX - swipeStart.x;
-    const deltaY = event.clientY - swipeStart.y;
-    swipeStart = null;
-
-    if (Math.abs(deltaX) < CONFIG.swipeThresholdPx && Math.abs(deltaY) < CONFIG.swipeThresholdPx) return;
-
-    queueDirection(
-      Math.abs(deltaX) > Math.abs(deltaY)
-        ? (deltaX > 0 ? DIRECTIONS.right : DIRECTIONS.left)
-        : (deltaY > 0 ? DIRECTIONS.down : DIRECTIONS.up)
-    );
-  }
-
-  function bindEvents() {
-    document.addEventListener('keydown', handleKeyDown);
-
-    /* Listeners únicos, registrados uma só vez no init. */
-    elements.btnStart.addEventListener('click', startGame);
-    elements.btnStartAlt.addEventListener('click', startGame);
-    elements.btnRestart.addEventListener('click', startGame);
-    elements.btnRestartAlt.addEventListener('click', startGame);
-
-    elements.board.addEventListener('pointerdown', handlePointerDown);
-    elements.board.addEventListener('pointerup', handlePointerUp);
-    elements.board.addEventListener('pointercancel', function () { swipeStart = null; });
-
-    window.addEventListener('resize', resizeCanvas);
-    if (typeof ResizeObserver === 'function') {
-      new ResizeObserver(resizeCanvas).observe(elements.board);
+  const handleTouchStart = (event) => {
+    if (event.touches.length !== 1 || isButtonTarget(event.target)) {
+      activeTouch = null;
+      return;
     }
 
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        stopLoop();
-      } else {
-        resizeCanvas();
-        renderHud(true);
-        startLoop();
-      }
-    });
-  }
+    Sound.unlock();
+    const touch = event.touches[0];
+    activeTouch = {
+      startX: touch.clientX,
+      startY: touch.clientY,
+      originX: touch.clientX,
+      originY: touch.clientY,
+      startTime: performance.now(),
+      swiped: false
+    };
+  };
 
-  /* ==========================================================================
-     14. Bootstrap
-     ========================================================================== */
-  function init() {
-    bindEvents();
-    resizeCanvas();
+  const handleTouchMove = (event) => {
+    if (!activeTouch) return;
+    event.preventDefault();
+
+    const touch = event.touches[0];
+    const dx = touch.clientX - activeTouch.originX;
+    const dy = touch.clientY - activeTouch.originY;
+
+    if (Math.abs(dx) < CONFIG.swipeThresholdPx && Math.abs(dy) < CONFIG.swipeThresholdPx) return;
+
+    const direction = Math.abs(dx) > Math.abs(dy)
+      ? { x: Math.sign(dx), y: 0 }
+      : { x: 0, y: Math.sign(dy) };
+
+    if (game.state !== STATE.RUNNING) startGame();
+    queueDirection(direction);
+
+    // Reposiciona a origem para permitir curvas consecutivas com o mesmo toque.
+    activeTouch.originX = touch.clientX;
+    activeTouch.originY = touch.clientY;
+    activeTouch.swiped = true;
+  };
+
+  const handleTouchEnd = (event) => {
+    if (!activeTouch) return;
+    const touch = event.changedTouches[0];
+    const distance = Math.hypot(touch.clientX - activeTouch.startX, touch.clientY - activeTouch.startY);
+    const elapsed = performance.now() - activeTouch.startTime;
+    const isTap = !activeTouch.swiped && distance < CONFIG.tapSlopPx && elapsed < CONFIG.tapMaxMs;
+
+    if (isTap && game.state !== STATE.RUNNING) startGame();
+    activeTouch = null;
+  };
+
+  const handleTouchCancel = () => {
+    activeTouch = null;
+  };
+
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      game.accumulator = 0;
+      game.lastTimestamp = 0;
+      activeTouch = null;
+    }
+  };
+
+  /* ------------------------------------------------------------------
+   * Bindings — registrados uma única vez
+   * ------------------------------------------------------------------ */
+  const bindEvents = () => {
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    UI.startBtn.addEventListener('click', startGame);
+    UI.restartBtn.addEventListener('click', startGame);
+    UI.soundBtn.addEventListener('click', () => {
+      Sound.toggleMute();
+      syncSoundButton();
+    });
+    UI.stage.addEventListener('touchstart', handleTouchStart, { passive: true });
+    UI.stage.addEventListener('touchmove', handleTouchMove, { passive: false });
+    UI.stage.addEventListener('touchend', handleTouchEnd);
+    UI.stage.addEventListener('touchcancel', handleTouchCancel);
+    window.addEventListener('resize', fitCanvas);
+    window.addEventListener('orientationchange', fitCanvas);
+  };
+
+  /* ------------------------------------------------------------------
+   * Bootstrap
+   * ------------------------------------------------------------------ */
+  const init = () => {
+    game.highScore = readHighScore();
     resetGame();
-    setState(STATE.IDLE);
+    bindEvents();
+    fitCanvas();
+    setOverlay('idle');
+    updateHud();
+    syncSoundButton();
     startLoop();
-  }
+  };
 
   init();
 })();
