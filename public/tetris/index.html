@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#040711">
   <meta name="description" content="Star Wars: The Phantom Apprentice - Quebra-cabeça espacial com blocos de plasma e batalhas estelares.">
   <title>Dicionário da IA: STAR WARS - The Phantom Apprentice</title>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <!-- Fundo espacial cinematográfico animado -->
@@ -31,7 +31,6 @@
           <line x1="8" y1="20" x2="32" y2="20" stroke="#7df9ff" stroke-width="1.6" stroke-linecap="round" />
         </svg>
         <div class="brand-titles">
-		  <span class="brand-main">Dicionário da IA</span>
           <span class="brand-main">STAR WARS</span>
           <span class="brand-sub">THE PHANTOM APPRENTICE</span>
         </div>
@@ -174,6 +173,13 @@
           </div>
         </div>
 
+        <button type="button" id="btn-hold-side" class="holo-btn hold-side-btn" aria-label="Armazenar ou trocar peça">
+          <svg viewBox="0 0 24 24" class="hold-side-svg" aria-hidden="true">
+            <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z" fill="currentColor" />
+          </svg>
+          <span class="hold-side-label">TROCA</span>
+        </button>
+
         <div class="holo-module desktop-actions">
           <div class="module-header">
             <span class="module-title">SISTEMA</span>
@@ -267,12 +273,13 @@
         </svg>
       </div>
 
-      <p class="hero-kicker">OPERAÇÃO ORLA EXTERIOR // SETOR 12x20</p>
+      <p class="hero-kicker">THE PHANTOM APPRENTICE // SETOR 12x20</p>
       <h1 id="title-idle" class="hero-logo">
         <span class="hero-logo-top">STAR</span>
         <span class="hero-logo-bottom">WARS</span>
       </h1>
-      <p class="hero-tagline">Alinhe cristais de energia em meio ao fogo cruzado orbital e acione cortes de plasma.</p>
+	  <p class="hero-tagline">Dicionário da IA</p>
+      <p class="hero-tagline">Alinhe os cristais Kyber e execute cortes com sabres de luz.</p>
 
       <div class="hero-record-box">
         <span>MELHOR PONTUAÇÃO</span>
@@ -368,6 +375,10 @@
     </div>
   </section>
 
-  <script src="script.js?v=4"></script>
+  <!-- Elementos de áudio nativos no DOM para máxima compatibilidade mobile/tablet/PC -->
+  <audio id="bgm-audio" src="sounds/the-path-of-the-force.mp3" loop preload="auto" playsinline></audio>
+  <audio id="saber-audio" src="sounds/lightsaber-clash.mp3" preload="auto" playsinline></audio>
+
+  <script src="script.js?v=5"></script>
 </body>
 </html>
