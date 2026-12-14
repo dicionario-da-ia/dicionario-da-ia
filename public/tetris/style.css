@@ -47,6 +47,7 @@ body {
   height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
+  touch-action: none;
   background-color: transparent;
   color: var(--text-main);
   font-family: var(--font-display);
@@ -349,9 +350,10 @@ button {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  touch-action: none;
 }
 
 .wing-panel {
@@ -361,6 +363,7 @@ button {
   height: 100%;
   justify-content: flex-start;
   padding-top: 2px;
+  touch-action: none;
 }
 
 .holo-module {
@@ -564,10 +567,10 @@ button {
   box-shadow: 0 0 22px rgba(255, 204, 51, 0.55);
 }
 
-/* Painel de Controles Virtuais (Mobile First: 2 linhas ergonômicas >= 48x48px) */
+/* Painel de Controles Virtuais: oculto no mobile e tablet para maximizar o tabuleiro 12x20 */
 .touch-console {
+  display: none;
   flex-shrink: 0;
-  display: flex;
   flex-direction: column;
   gap: 6px;
   touch-action: none;
@@ -677,6 +680,7 @@ button {
   max-width: 440px;
   max-height: calc(100dvh - 28px);
   overflow-y: auto;
+  touch-action: pan-y;
   padding: 22px 20px;
   border-radius: 16px;
   background: linear-gradient(165deg, rgba(9, 22, 48, 0.93) 0%, rgba(4, 10, 24, 0.96) 100%);
@@ -984,19 +988,7 @@ body:not(.is-touch-device) .inst-desktop {
   }
 
   .touch-console {
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .touch-dpad {
-    flex: 3;
-    order: 1;
-  }
-
-  .touch-actions {
-    flex: 4;
-    order: 2;
+    display: none;
   }
 
   .holo-dialog {
@@ -1027,8 +1019,8 @@ body:not(.is-touch-device) .inst-desktop {
   }
 
   .cockpit-deck {
-    grid-template-columns: 220px minmax(260px, 1fr) 220px;
-    gap: 18px;
+    grid-template-columns: 148px minmax(260px, 1fr) 148px;
+    gap: 12px;
   }
 
   .wing-panel {
@@ -1037,11 +1029,11 @@ body:not(.is-touch-device) .inst-desktop {
   }
 
   .holo-module {
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
 
   .module-title {
-    font-size: 0.7rem;
+    font-size: 0.68rem;
   }
 
   .module-key {
@@ -1049,8 +1041,11 @@ body:not(.is-touch-device) .inst-desktop {
   }
 
   .desktop-stats,
-  .desktop-guide,
   .desktop-actions {
+    display: block;
+  }
+
+  body:not(.is-touch-device) .desktop-guide {
     display: block;
   }
 
@@ -1122,8 +1117,21 @@ body:not(.is-touch-device) .inst-desktop {
     flex-direction: column;
     gap: 8px;
   }
+}
 
-  .touch-console {
+/* COMPUTADORES COM MOUSE E TELA AMPLA */
+@media (min-width: 1120px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .cockpit-deck {
+    grid-template-columns: 220px minmax(280px, 1fr) 220px;
+    gap: 18px;
+  }
+
+  .holo-module {
+    padding: 12px 14px;
+  }
+
+  body:not(.is-touch-device) .touch-console {
+    display: flex;
     flex-direction: row;
     max-width: 760px;
     width: 100%;

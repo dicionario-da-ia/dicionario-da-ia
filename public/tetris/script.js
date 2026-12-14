@@ -170,7 +170,7 @@
   }
 
   /* ==========================================================================
-     SISTEMA DE ÁUDIO (TRILHA SONORA MP3, EFEITO SABRE MP3 + WEB AUDIO API)
+     SISTEMA DE ÁUDIO HÍBRIDO (MP3 MOBILE/PC + WEB AUDIO API)
      ========================================================================== */
   class AudioSynthesizer {
     constructor(storage) {
@@ -191,11 +191,17 @@
       this.bgm = null;
       this.bgmFailed = false;
 
-      // Pool de áudio para eliminação de linhas: sounds/lightsaber-clash.mp3
+      // Efeito de sabre ao eliminar linhas: sounds/lightsaber-clash.mp3
+      // Web Audio AudioBuffer garante latência zero e funcionamento 100% no iOS/Android
+      this.rawSaberBytes = null;
+      this.saberBuffer = null;
+      this.saberDecoding = false;
       this.saberPool = [];
       this.saberPoolIdx = 0;
+      this.saberPoolPrimed = false;
       this.saberFailed = false;
 
+      this.iosUnlocked = false;
       this._initMediaElements();
     }
 
@@ -204,6 +210,7 @@
         this.bgm = new Audio('sounds/the-path-of-the-force.mp3');
         this.bgm.loop = true;
         this.bgm.preload = 'auto';
+        this.bgm.setAttribute('playsinline', '');
         this.bgm.muted = this.muted;
         this.bgm.volume = this._getBgmVolume();
         this.bgm.addEventListener('error', () => {
@@ -213,35 +220,71 @@
         for (let i = 0; i < 3; i++) {
           const sfx = new Audio('sounds/lightsaber-clash.mp3');
           sfx.preload = 'auto';
+          sfx.setAttribute('playsinline', '');
           sfx.addEventListener('error', () => {
-            this.saberFailed = true;
+            if (!this.saberBuffer && !this.rawSaberBytes) {
+              this.saberFailed = true;
+            }
           });
           this.saberPool.push(sfx);
         }
 
-        // Tenta iniciar imediatamente caso o navegador permita autoplay
-        this._tryStartBGM();
+        // Em HTTP/HTTPS (mobile, tablet e servidor web), pré-carrega lightsaber-clash.mp3 em memória
+        // para decodificação via Web Audio API (funciona sem bloqueio mesmo em quedas por gravidade)
+        if (window.location && window.location.protocol !== 'file:' && typeof window.fetch === 'function') {
+          window.fetch('sounds/lightsaber-clash.mp3')
+            .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error('HTTP ' + res.status))))
+            .then((buf) => {
+              this.rawSaberBytes = buf;
+              this.saberFailed = false;
+              this._decodeSaberIfReady();
+            })
+            .catch(() => {});
+        }
       } catch (_) {
         this.bgmFailed = true;
         this.saberFailed = true;
       }
     }
 
+    _decodeSaberIfReady() {
+      if (!this.ctx || !this.rawSaberBytes || this.saberBuffer || this.saberDecoding) return;
+      this.saberDecoding = true;
+      try {
+        const copy = this.rawSaberBytes.slice(0);
+        this.ctx.decodeAudioData(
+          copy,
+          (decoded) => {
+            this.saberBuffer = decoded;
+            this.saberFailed = false;
+            this.saberDecoding = false;
+          },
+          () => {
+            this.saberDecoding = false;
+          }
+        );
+      } catch (_) {
+        this.saberDecoding = false;
+      }
+    }
+
     _getBgmVolume() {
       if (this.muted) return 0;
-      return Math.max(0, Math.min(1, this.volume * 0.78));
+      return Math.max(0, Math.min(1, this.volume * 0.85));
     }
 
     _getSaberVolume(lines = 1) {
       if (this.muted) return 0;
-      const boost = 1.25 + Math.min(4, lines) * 0.06;
+      const boost = 1.35 + Math.min(4, lines) * 0.08;
       return Math.max(0, Math.min(1, this.volume * boost));
     }
 
     _tryStartBGM() {
       if (!this.bgm || this.bgmFailed || this.muted || this.volume <= 0.001) return;
       this.bgm.muted = false;
-      this.bgm.volume = this._getBgmVolume();
+      try {
+        this.bgm.volume = this._getBgmVolume();
+      } catch (_) {}
       if (this.bgm.paused) {
         const playPromise = this.bgm.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -250,8 +293,49 @@
       }
     }
 
+    _primeHtmlSaberPool() {
+      // Desbloqueia pool HTMLAudioElement no mobile caso Web Audio Buffer ainda não esteja pronto
+      if (this.saberPoolPrimed || this.saberBuffer || this.saberPool.length === 0) return;
+      this.saberPoolPrimed = true;
+      for (let i = 0; i < this.saberPool.length; i++) {
+        const el = this.saberPool[i];
+        try {
+          el.muted = true;
+          const p = el.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              el.pause();
+              el.currentTime = 0;
+              el.muted = this.muted;
+            }).catch(() => {
+              this.saberPoolPrimed = false;
+            });
+          }
+        } catch (_) {}
+      }
+    }
+
     _playSaberClash(lines = 1) {
       if (this.muted || this.volume <= 0.001) return true;
+
+      // 1. Prioridade: Web Audio API AudioBuffer (funciona 100% no mobile iOS/Android e PC)
+      if (this.saberBuffer && this.ctx && this.masterGain) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        try {
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.saberBuffer;
+          const gainNode = this.ctx.createGain();
+          gainNode.gain.value = 1.35 + Math.min(4, lines) * 0.08;
+          src.connect(gainNode);
+          gainNode.connect(this.masterGain);
+          src.start(0);
+          return true;
+        } catch (_) {}
+      }
+
+      // 2. Fallback: HTMLAudioElement (modo offline file:// no PC ou antes da decodificação)
       if (this.saberFailed || this.saberPool.length === 0) return false;
 
       const sfx = this.saberPool[this.saberPoolIdx];
@@ -259,7 +343,9 @@
 
       try {
         sfx.muted = false;
-        sfx.volume = this._getSaberVolume(lines);
+        try {
+          sfx.volume = this._getSaberVolume(lines);
+        } catch (_) {}
         sfx.currentTime = 0;
         const p = sfx.play();
         if (p && typeof p.catch === 'function') {
@@ -271,25 +357,43 @@
       }
     }
 
-    unlock() {
-      this._tryStartBGM();
-
+    unlock(fromTrustedGesture = false) {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        try {
-          this.ctx = new AudioCtx();
-          this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = this.muted ? 0 : this.volume;
-          this.masterGain.connect(this.ctx.destination);
-          this._buildNoiseBuffer();
-        } catch (_) {
-          this.ctx = null;
-          return;
+        if (AudioCtx) {
+          try {
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.muted ? 0 : this.volume;
+            this.masterGain.connect(this.ctx.destination);
+            this._buildNoiseBuffer();
+          } catch (_) {
+            this.ctx = null;
+          }
         }
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        // Pulso silencioso de 1 sample para destravar hardware de áudio no iOS Safari
+        if (fromTrustedGesture && !this.iosUnlocked) {
+          try {
+            const silent = this.ctx.createBuffer(1, 1, 22050);
+            const src = this.ctx.createBufferSource();
+            src.buffer = silent;
+            src.connect(this.ctx.destination);
+            src.start(0);
+            this.iosUnlocked = true;
+          } catch (_) {}
+        }
+        this._decodeSaberIfReady();
+      }
+
+      if (fromTrustedGesture) {
+        this._primeHtmlSaberPool();
+        this._tryStartBGM();
       }
     }
 
@@ -321,7 +425,7 @@
       this.storage.set('kyberfall_muted', String(this.muted));
       this._syncGain();
       if (!this.muted) {
-        this.unlock();
+        this.unlock(true);
         this.play('ui');
       }
       return this.muted;
@@ -331,7 +435,9 @@
       // Sincroniza música de fundo contínua (the-path-of-the-force.mp3)
       if (this.bgm && !this.bgmFailed) {
         this.bgm.muted = this.muted;
-        this.bgm.volume = this._getBgmVolume();
+        try {
+          this.bgm.volume = this._getBgmVolume();
+        } catch (_) {}
         if (this.muted || this.volume <= 0.001) {
           if (!this.bgm.paused) this.bgm.pause();
         } else {
@@ -1548,7 +1654,7 @@
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
-      this.audio.unlock();
+      this.audio.unlock(true);
       this.audio.play('ui');
 
       this.grid = this._createEmptyGrid();
@@ -1594,7 +1700,7 @@
       if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
-      this.audio.unlock();
+      this.audio.unlock(true);
       this.audio.play('ui');
       this.setState(STATES.RUNNING);
     }
@@ -1952,15 +2058,17 @@
       this.lines += cleared;
       this.level = Math.floor(this.lines / 10) + 1;
 
-      // Efeitos especiais e áudio (lightsaber-clash.mp3)
+      // Efeitos especiais e áudio exclusivo de sabre (lightsaber-clash.mp3)
       this.fx.addLineClearFX(fullRows, rowColors, totalEarned, label, this.combo + 1);
       this.audio.play('lineClear', cleared);
-      if (cleared >= 2 && this.audio.saberFailed) {
+      if (cleared >= 2 && this.audio.saberFailed && !this.audio.saberBuffer) {
         this.audio.play('explosion');
       }
 
       if (this.combo >= 1) {
-        this.audio.play('combo', this.combo);
+        if (this.audio.saberFailed && !this.audio.saberBuffer) {
+          this.audio.play('combo', this.combo);
+        }
         this._pulseSaberFrame('is-combo-pulse');
         this._showTacticalBanner(`COMBO x${this.combo + 1} • ${label}`, true);
       } else if (cleared >= 4) {
@@ -2196,8 +2304,8 @@
 
       // Calcula maior tamanho inteiro de célula 12x20 que cabe perfeitamente no palco
       const stageRect = this.dom.boardStage.getBoundingClientRect();
-      const padW = Math.max(120, stageRect.width - 18);
-      const padH = Math.max(200, stageRect.height - 14);
+      const padW = Math.max(120, stageRect.width - 10);
+      const padH = Math.max(200, stageRect.height - 8);
 
       const cellByW = Math.floor(padW / COLS);
       const cellByH = Math.floor(padH / VISIBLE_ROWS);
@@ -2217,7 +2325,7 @@
       // Ajusta resolução dos mini-canvases conforme espaço disponível e devicePixelRatio
       const compactWings = window.innerWidth < 820 && !(window.innerHeight <= 540 && window.innerWidth > window.innerHeight);
       if (compactWings) {
-        this.miniMetrics = { w: 52, holdH: 42, nextH: 132, cell: 10 };
+        this.miniMetrics = { w: 42, holdH: 36, nextH: 114, cell: 9 };
       } else {
         this.miniMetrics = { w: 96, holdH: 66, nextH: 198, cell: 16 };
       }
@@ -2541,13 +2649,16 @@
       // Redimensionamento e mudança de orientação preservando a partida
       window.addEventListener('resize', () => this._resizeAll());
 
-      // Garante início contínuo da música de fundo na primeira interação com a página
-      window.addEventListener('pointerdown', (e) => {
+      // Desbloqueia Web Audio e inicia trilha sonora em eventos confiáveis de ativação mobile (iOS / Android)
+      const onTrustedAudioGesture = (e) => {
         if (e.target && e.target.closest && e.target.closest('#btn-audio-top, #btn-audio-idle, #btn-audio-pause')) {
           return;
         }
-        this.audio.unlock();
-      }, { passive: true });
+        this.audio.unlock(true);
+      };
+      document.addEventListener('touchend', onTrustedAudioGesture, { passive: true });
+      document.addEventListener('pointerup', onTrustedAudioGesture, { passive: true });
+      document.addEventListener('click', onTrustedAudioGesture, { passive: true });
 
       // Pausa automática da partida ao perder visibilidade (mantendo música conforme estado de mute)
       document.addEventListener('visibilitychange', () => {
@@ -2580,10 +2691,11 @@
       this.dom.btnStartSide.addEventListener('click', () => this.togglePause());
       this.dom.btnRestartSide.addEventListener('click', () => this.startNewGame());
 
-      // Toque direto no card de Reserva também aciona troca
+      // Toque direto no card de Reserva também aciona troca sem propagar gesto de rotação
       this.dom.holdCard.addEventListener('pointerdown', (e) => {
         if (this.state === STATES.RUNNING) {
           e.preventDefault();
+          e.stopPropagation();
           this.holdPiece();
         }
       });
@@ -2623,7 +2735,7 @@
         e.preventDefault();
       }
 
-      this.audio.unlock();
+      this.audio.unlock(true);
 
       // Atalho global de som (M)
       if (e.code === 'KeyM' && !e.repeat) {
@@ -2764,16 +2876,24 @@
     }
 
     _bindBoardGestures() {
-      const stage = this.dom.boardStage;
+      // Permite controle por toque tanto no tabuleiro central quanto em todas as áreas laterais livres
+      const touchZone = document.body;
       const g = this.gesture;
 
-      stage.addEventListener('contextmenu', (e) => e.preventDefault());
+      this.dom.boardStage.addEventListener('contextmenu', (e) => e.preventDefault());
 
-      stage.addEventListener('pointerdown', (e) => {
+      touchZone.addEventListener('pointerdown', (e) => {
         if (this.state !== STATES.RUNNING || g.active) return;
         if (e.button !== undefined && e.button !== 0) return;
+        if (
+          e.target &&
+          e.target.closest &&
+          e.target.closest('button, input, label, a, .topbar, .holo-overlay, #hold-trigger-card, .touch-console')
+        ) {
+          return;
+        }
         e.preventDefault();
-        this.audio.unlock();
+        this.audio.unlock(false);
 
         const now = performance.now();
         g.active = true;
@@ -2788,12 +2908,12 @@
         g.consumed = false;
         g.samples = [{ x: e.clientX, y: e.clientY, t: now }];
 
-        if (stage.setPointerCapture) {
-          try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+        if (touchZone.setPointerCapture) {
+          try { touchZone.setPointerCapture(e.pointerId); } catch (_) {}
         }
       });
 
-      stage.addEventListener('pointermove', (e) => {
+      touchZone.addEventListener('pointermove', (e) => {
         if (!g.active || e.pointerId !== g.pointerId || g.consumed) return;
         if (this.state !== STATES.RUNNING) return;
         e.preventDefault();
@@ -2858,9 +2978,11 @@
 
       const finishGesture = (e, cancelled) => {
         if (!g.active || e.pointerId !== g.pointerId) return;
-        if (stage.hasPointerCapture && stage.hasPointerCapture(e.pointerId)) {
-          try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (touchZone.hasPointerCapture && touchZone.hasPointerCapture(e.pointerId)) {
+          try { touchZone.releasePointerCapture(e.pointerId); } catch (_) {}
         }
+
+        this.audio.unlock(true);
 
         if (!cancelled && !g.consumed && this.state === STATES.RUNNING) {
           const now = performance.now();
@@ -2893,8 +3015,8 @@
         g.pointerId = null;
       };
 
-      stage.addEventListener('pointerup', (e) => finishGesture(e, false));
-      stage.addEventListener('pointercancel', (e) => finishGesture(e, true));
+      touchZone.addEventListener('pointerup', (e) => finishGesture(e, false));
+      touchZone.addEventListener('pointercancel', (e) => finishGesture(e, true));
     }
   }
 
