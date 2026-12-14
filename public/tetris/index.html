@@ -1,171 +1,373 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+<!-- Dicionário da IA: STAR WARS - The Phantom Apprentice. Todos os direitos reservados. Créditos: The Walt Disney Company -->
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="theme-color" content="#03060d" />
-<meta name="description" content="NEBULA STRIKE — quebra-cabeça espacial de blocos em queda com visual cinematográfico de ficção científica." />
-<title>Dicionário da IA: NEBULA STRIKE — Protocolo Estelar</title>
-<link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#040711">
+  <meta name="description" content="Star Wars: The Phantom Apprentice - Quebra-cabeça espacial com blocos de plasma e batalhas estelares.">
+  <title>Dicionário da IA: STAR WARS - The Phantom Apprentice</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="state-idle">
+<body>
+  <!-- Fundo espacial cinematográfico animado -->
+  <canvas id="space-bg" aria-hidden="true"></canvas>
 
-<canvas id="bgCanvas" aria-hidden="true"></canvas>
-
-<div id="app">
-
-  <header class="topbar">
-    <div class="brand" aria-label="Nebula Strike">
-      <svg class="brand-mark" viewBox="0 0 64 34" aria-hidden="true" focusable="false">
-        <path d="M32 2 L45 15 H39 L32 8 L25 15 H19 Z" fill="currentColor"/>
-        <path d="M20 18 h24 l4 6 H16 Z" fill="currentColor" opacity=".8"/>
-        <path d="M28 26 h8 l-4 6 Z" fill="currentColor" opacity=".6"/>
-      </svg>
-	  <span class="brand-text">Dicionário da <i>IA</i> -</span></br>
-      <span class="brand-text">NEBULA <i>STRIKE</i></span>
-    </div>
-
-    <div class="top-actions">
-      <div class="volume-box">
-        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false">
-          <path d="M4 9h3l4-4v14l-4-4H4z" fill="currentColor"/>
-          <path d="M15 9c1.4 1.4 1.4 4.6 0 6M18 6.5c2.6 2.6 2.6 8.4 0 11" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Camada principal da aplicação -->
+  <div id="app-shell" class="app-shell" data-state="idle">
+    <!-- Barra Superior de Comando -->
+    <header class="topbar" role="banner">
+      <div class="brand-lockup">
+        <svg class="brand-emblem" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+          <defs>
+            <linearGradient id="kyberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38f9ff" />
+              <stop offset="50%" stop-color="#2979ff" />
+              <stop offset="100%" stop-color="#ff2a6d" />
+            </linearGradient>
+          </defs>
+          <polygon points="20,2 36,12 36,28 20,38 4,28 4,12" fill="rgba(8,18,38,0.85)" stroke="url(#kyberGrad)" stroke-width="2" />
+          <polygon points="20,7 25,20 20,33 15,20" fill="url(#kyberGrad)" />
+          <line x1="8" y1="20" x2="32" y2="20" stroke="#7df9ff" stroke-width="1.6" stroke-linecap="round" />
         </svg>
-        <input id="volumeRange" type="range" min="0" max="100" step="1" value="30" aria-label="Volume do áudio" />
+        <div class="brand-titles">
+		  <span class="brand-main">Dicionário da IA</span>
+          <span class="brand-main">STAR WARS</span>
+          <span class="brand-sub">THE PHANTOM APPRENTICE</span>
+        </div>
       </div>
-      <button id="btnAudio" class="icon-btn" type="button" aria-pressed="true" aria-label="Desativar sons">
-        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false">
-          <path d="M4 9h3l4-4v14l-4-4H4z" fill="currentColor"/>
-          <g class="ico-on"><path d="M15 9c1.4 1.4 1.4 4.6 0 6M18 6.5c2.6 2.6 2.6 8.4 0 11" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linecap="round"/></g>
-          <g class="ico-off"><path d="M15 9l6 6M21 9l-6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/></g>
+
+      <div id="combo-chip" class="combo-chip" aria-live="polite">
+        <span class="combo-label">COMBO</span>
+        <strong id="hud-combo">x1</strong>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="volume-inline" title="Volume do sistema">
+          <button type="button" id="btn-audio-top" class="icon-btn" aria-label="Ativar ou desativar áudio" aria-pressed="false">
+            <svg class="icon-svg icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9v6h4l5 5V4L7 9H3z" fill="currentColor" />
+              <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor" />
+            </svg>
+            <svg class="icon-svg icon-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" fill="currentColor" />
+            </svg>
+          </button>
+          <input type="range" id="volume-top" class="volume-slider" min="0" max="100" value="28" aria-label="Volume do áudio">
+        </div>
+
+        <button type="button" id="btn-restart-top" class="icon-btn" aria-label="Reiniciar partida" title="Reiniciar (ESC)">
+          <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="currentColor" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-pause-top" class="icon-btn" aria-label="Pausar ou continuar partida" title="Pausar / Continuar (P)">
+          <svg class="icon-svg icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" fill="currentColor" />
+          </svg>
+          <svg class="icon-svg icon-play" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Telemetria Rápida (Mobile / Tablet Retrato) -->
+    <section class="telemetry-strip" aria-label="Estatísticas da partida">
+      <div class="stat-card">
+        <span class="stat-label">PONTUAÇÃO</span>
+        <strong id="hud-score" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">RECORDE</span>
+        <strong id="hud-best" class="stat-value stat-accent">0</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">NÍVEL</span>
+        <strong id="hud-level" class="stat-value">1</strong>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">LINHAS</span>
+        <strong id="hud-lines" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Deck Central: Reserva + Tabuleiro Holográfico + Próximas & Console -->
+    <main class="cockpit-deck">
+      <!-- Asa Esquerda -->
+      <aside class="wing-panel wing-left" aria-label="Reserva e telemetria">
+        <div class="holo-module hold-module" id="hold-trigger-card" role="button" tabindex="0" aria-label="Armazenar ou trocar peça (C)">
+          <div class="module-header">
+            <span class="module-title">RESERVA</span>
+            <span class="module-key">C</span>
+          </div>
+          <div class="mini-canvas-wrap">
+            <canvas id="hold-canvas" width="96" height="72" aria-label="Peça armazenada"></canvas>
+          </div>
+        </div>
+
+        <div class="holo-module desktop-stats" aria-hidden="true">
+          <div class="module-header">
+            <span class="module-title">TELEMETRIA</span>
+            <span class="module-dot"></span>
+          </div>
+          <div class="stat-stack">
+            <div class="stat-row">
+              <span>PONTUAÇÃO</span>
+              <strong id="hud-score-desk">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>RECORDE</span>
+              <strong id="hud-best-desk" class="stat-accent">0</strong>
+            </div>
+            <div class="stat-row">
+              <span>NÍVEL</span>
+              <strong id="hud-level-desk">1</strong>
+            </div>
+            <div class="stat-row">
+              <span>LINHAS</span>
+              <strong id="hud-lines-desk">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="holo-module desktop-guide">
+          <div class="module-header">
+            <span class="module-title">COMANDOS</span>
+          </div>
+          <ul class="key-list">
+            <li><kbd>←</kbd><kbd>→</kbd><span>Mover</span></li>
+            <li><kbd>↑</kbd> / <kbd>Z</kbd><span>Girar</span></li>
+            <li><kbd>↓</kbd><span>Acelerar</span></li>
+            <li><kbd>ESPAÇO</kbd><span>Queda Total</span></li>
+            <li><kbd>C</kbd><span>Reserva</span></li>
+            <li><kbd>P</kbd> / <kbd>ESC</kbd><span>Pausa / Reiniciar</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Centro: Tabuleiro 12x20 com Bordas de Sabre de Luz -->
+      <section class="board-stage" id="board-stage" aria-label="Tabuleiro de jogo">
+        <div class="saber-frame" id="saber-frame">
+          <div class="saber-hilt saber-hilt-left" aria-hidden="true"></div>
+          <div class="saber-hilt saber-hilt-right" aria-hidden="true"></div>
+          <div class="saber-blade saber-blade-left" aria-hidden="true"></div>
+          <div class="saber-blade saber-blade-right" aria-hidden="true"></div>
+
+          <canvas id="game-canvas" aria-label="Área principal de blocos em queda"></canvas>
+
+          <!-- Mensagens táticas de combo e mudança de nível -->
+          <div id="tactical-banner" class="tactical-banner" aria-live="assertive"></div>
+        </div>
+      </section>
+
+      <!-- Asa Direita -->
+      <aside class="wing-panel wing-right" aria-label="Próximas peças e controles">
+        <div class="holo-module next-module">
+          <div class="module-header">
+            <span class="module-title">PRÓXIMAS</span>
+            <span class="module-key">3X</span>
+          </div>
+          <div class="mini-canvas-wrap next-canvas-wrap">
+            <canvas id="next-canvas" width="96" height="216" aria-label="Três próximas peças"></canvas>
+          </div>
+        </div>
+
+        <div class="holo-module desktop-actions">
+          <div class="module-header">
+            <span class="module-title">SISTEMA</span>
+          </div>
+          <div class="sys-buttons">
+            <button type="button" id="btn-start-side" class="holo-btn holo-btn-sm">INICIAR / PAUSAR</button>
+            <button type="button" id="btn-restart-side" class="holo-btn holo-btn-sm holo-btn-outline">REINICIAR</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Painel de Controles Virtuais Táteis (Todas as ações >= 48x48px, nunca encobre o tabuleiro) -->
+    <footer class="touch-console" id="touch-console" aria-label="Controles virtuais">
+      <div class="touch-cluster touch-dpad">
+        <button type="button" class="ctrl-btn" data-action="left" aria-label="Mover para a esquerda">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">ESQ</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" data-action="softDrop" aria-label="Acelerar queda">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">DESCER</span>
+        </button>
+
+        <button type="button" class="ctrl-btn" data-action="right" aria-label="Mover para a direita">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">DIR</span>
+        </button>
+      </div>
+
+      <div class="touch-cluster touch-actions">
+        <button type="button" class="ctrl-btn ctrl-btn-util" data-action="hold" aria-label="Armazenar ou trocar peça">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">TROCA</span>
+        </button>
+
+        <button type="button" class="ctrl-btn ctrl-btn-rot" data-action="rotateCCW" aria-label="Girar no sentido anti-horário">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">GIRO Z</span>
+        </button>
+
+        <button type="button" class="ctrl-btn ctrl-btn-rot" data-action="rotateCW" aria-label="Girar no sentido horário">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16a8.002 8.002 0 017.6-5.5c1.95 0 3.73.72 5.12 1.88L13 16h9V7l-3.6 3.6z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">GIRAR</span>
+        </button>
+
+        <button type="button" class="ctrl-btn ctrl-btn-drop" data-action="hardDrop" aria-label="Queda instantânea">
+          <svg viewBox="0 0 24 24" class="ctrl-svg" aria-hidden="true">
+            <path d="M11 4h2v9.17l3.59-3.58L18 11l-6 6-6-6 1.41-1.41L11 13.17V4zm-5 14h12v2H6v-2z" fill="currentColor" />
+          </svg>
+          <span class="ctrl-tag">QUEDA</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- TELA INICIAL (IDLE) -->
+  <section id="overlay-idle" class="holo-overlay is-active" role="dialog" aria-modal="true" aria-labelledby="title-idle">
+    <div class="holo-dialog holo-dialog-hero">
+      <div class="hero-crest" aria-hidden="true">
+        <svg viewBox="0 0 180 44" width="180" height="44">
+          <defs>
+            <linearGradient id="crestBladeL" x1="100%" y1="50%" x2="0%" y2="50%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="35%" stop-color="#38f9ff" />
+              <stop offset="100%" stop-color="rgba(56,249,255,0)" />
+            </linearGradient>
+            <linearGradient id="crestBladeR" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="35%" stop-color="#ff2a6d" />
+              <stop offset="100%" stop-color="rgba(255,42,109,0)" />
+            </linearGradient>
+          </defs>
+          <rect x="4" y="20" width="66" height="4" rx="2" fill="url(#crestBladeL)" />
+          <rect x="110" y="20" width="66" height="4" rx="2" fill="url(#crestBladeR)" />
+          <polygon points="90,4 104,22 90,40 76,22" fill="none" stroke="#7df9ff" stroke-width="2" />
+          <polygon points="90,10 98,22 90,34 82,22" fill="#38f9ff" />
         </svg>
-      </button>
-      <button id="btnPause" class="icon-btn" type="button" aria-label="Pausar">
-        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false">
-          <g class="ico-pause"><rect x="7" y="6" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="13.4" y="6" width="3.6" height="12" rx="1" fill="currentColor"/></g>
-          <g class="ico-play"><path d="M8 5.5l11 6.5-11 6.5z" fill="currentColor"/></g>
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <main class="layout">
-     <div class="board-area" id="boardArea">
-      <section class="board-wrap" id="boardWrap">
-      <canvas id="gameCanvas" width="360" height="600"></canvas>
-      <div class="overlay" id="overlay">
-
-        <div class="screen" id="screenStart">
-          <p class="eyebrow">Dicionário da IA</p>
-          <h1 class="title">NEBULA<span>STRIKE</span></h1>
-          <p class="subtitle">Sincronize os blocos de energia antes que o reator-colisor entre em colapso.</p>
-          <button class="btn btn-primary" id="btnStart" type="button">Iniciar Jogo</button>
-          <p class="hint" id="hintDesktop">Enter inicia &middot; Setas movem e giram &middot; Espaço queda instantânea &middot; Z gira à esquerda &middot; C troca &middot; P pausa &middot; M som &middot; ESC reinicia</p>
-          <p class="hint" id="hintTouch">Toque: girar &middot; Deslizar lateral: mover &middot; Arrastar para baixo: acelerar &middot; Deslizar rápido para baixo: queda instantânea &middot; Deslizar para cima: trocar peça</p>
-          <div class="best-line">Recorde da frota: <strong id="bestStart">0</strong></div>
-        </div>
-
-        <div class="screen" id="screenPause">
-          <p class="eyebrow">Sistemas em espera</p>
-          <h2 class="title-sm">PAUSADO</h2>
-          <div class="menu">
-            <button class="btn btn-primary" id="btnResume" type="button">Continuar</button>
-            <button class="btn" id="btnRestart2" type="button">Reiniciar</button>
-            <button class="btn" id="btnMenu2" type="button">Voltar ao Menu</button>
-          </div>
-          <div class="audio-row">
-            <button id="btnAudio2" class="btn btn-ghost" type="button">Som: Ligado</button>
-            <input id="volumeRange2" type="range" min="0" max="100" step="1" value="30" aria-label="Volume do áudio" />
-          </div>
-        </div>
-
-        <div class="screen" id="screenOver">
-          <p class="eyebrow">Casco comprometido</p>
-          <h2 class="title-sm">FIM DE JOGO</h2>
-          <div class="result-grid">
-            <div class="result"><span>Pontuação</span><strong id="finalScore">0</strong></div>
-            <div class="result"><span>Nível</span><strong id="finalLevel">1</strong></div>
-            <div class="result"><span>Linhas</span><strong id="finalLines">0</strong></div>
-            <div class="result"><span>Recorde</span><strong id="finalBest">0</strong></div>
-          </div>
-          <div class="record-badge" id="recordBadge">Novo recorde da frota!</div>
-          <div class="menu">
-            <button class="btn btn-primary" id="btnAgain" type="button">Jogar Novamente</button>
-            <button class="btn" id="btnMenu3" type="button">Voltar ao Menu</button>
-          </div>
-        </div>
-
-      </div>
-	 </section>
-    </div> 
-	
-    <aside class="hud" aria-label="Painel de comando">
-      <div class="panel panel-stats">
-        <div class="stat"><span>Pontuação</span><strong id="score">0</strong></div>
-        <div class="stat"><span>Recorde</span><strong id="best">0</strong></div>
-        <div class="stat-row">
-          <div class="stat"><span>Nível</span><strong id="level">1</strong></div>
-          <div class="stat"><span>Linhas</span><strong id="lines">0</strong></div>
-        </div>
-        <div class="combo" id="combo"><span>Combo</span><strong id="comboValue">0</strong></div>
       </div>
 
-      <div class="panel panel-pieces">
-        <div class="slot">
-          <p class="slot-label">Reserva</p>
-          <div class="next-list">
-            <canvas class="piece-canvas big" data-next="0" width="72" height="48"></canvas>
-            <canvas class="piece-canvas" data-next="1" width="56" height="38"></canvas>
-            <canvas class="piece-canvas" data-next="2" width="56" height="38"></canvas>
-          </div>
+      <p class="hero-kicker">OPERAÇÃO ORLA EXTERIOR // SETOR 12x20</p>
+      <h1 id="title-idle" class="hero-logo">
+        <span class="hero-logo-top">STAR</span>
+        <span class="hero-logo-bottom">WARS</span>
+      </h1>
+      <p class="hero-tagline">Alinhe cristais de energia em meio ao fogo cruzado orbital e acione cortes de plasma.</p>
+
+      <div class="hero-record-box">
+        <span>MELHOR PONTUAÇÃO</span>
+        <strong id="idle-best-score">0</strong>
+      </div>
+
+      <div class="instructions-box" id="device-instructions">
+        <div class="inst-block inst-touch">
+          <h2>CONTROLE TÁTIL</h2>
+          <p><strong>Toque:</strong> Girar &bull; <strong>Arrastar:</strong> Mover / Descer &bull; <strong>Deslizar Rápido ↓:</strong> Queda Total &bull; <strong>Deslizar ↑:</strong> Trocar Reserva</p>
         </div>
-        <div class="slot">
-          <p class="slot-label">Hangar</p>
-          <canvas class="piece-canvas" id="holdCanvas" width="56" height="38"></canvas>
+        <div class="inst-block inst-desktop">
+          <h2>TECLADO DE COMANDO</h2>
+          <p><strong>Setas:</strong> Mover / Girar / Descer &bull; <strong>Espaço:</strong> Queda Total &bull; <strong>Z:</strong> Giro Anti-horário &bull; <strong>C:</strong> Reserva &bull; <strong>P:</strong> Pausa</p>
         </div>
       </div>
-    </aside>
-  </main>
 
-  <nav class="touch-controls" id="touchControls" aria-label="Controles de toque">
-    <div class="tc-row">
-      <button class="tc" data-act="hold" type="button" aria-label="Trocar peça">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7h9l-2.5-3M19 17h-9l2.5 3" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/><rect x="14" y="4" width="5" height="5" rx="1" fill="currentColor" opacity=".55"/></svg>
-        <span>Trocar</span>
-      </button>
-      <button class="tc" data-act="ccw" type="button" aria-label="Girar anti-horário">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 12a6 6 0 1 1 6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/><path d="M3 9.5 6 12l3-2.5" fill="currentColor"/></svg>
-        <span>Girar</span>
-      </button>
-      <button class="tc" data-act="cw" type="button" aria-label="Girar">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 12a6 6 0 1 0-6 6" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round"/><path d="M21 9.5 18 12l-3-2.5" fill="currentColor"/></svg>
-        <span>Girar</span>
-      </button>
-      <button class="tc" data-act="hard" type="button" aria-label="Queda instantânea">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 11l5 5 5-5" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <span>Queda</span>
-      </button>
+      <div class="dialog-actions">
+        <button type="button" id="btn-start-game" class="holo-btn holo-btn-primary">
+          <span>INICIAR JOGO</span>
+        </button>
+      </div>
+
+      <div class="audio-panel">
+        <button type="button" id="btn-audio-idle" class="holo-btn holo-btn-ghost" aria-pressed="false">
+          SOM: ATIVADO
+        </button>
+        <label class="volume-control-label" for="volume-idle">
+          <span>VOLUME</span>
+          <input type="range" id="volume-idle" class="volume-slider" min="0" max="100" value="28">
+        </label>
+      </div>
     </div>
-    <div class="tc-row">
-      <button class="tc wide" data-act="left" type="button" aria-label="Mover para a esquerda">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 5l-7 7 7 7" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Esquerda</span>
-      </button>
-      <button class="tc wide" data-act="soft" type="button" aria-label="Acelerar queda">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7 10l5 5 5-5" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Acelerar</span>
-      </button>
-      <button class="tc wide" data-act="right" type="button" aria-label="Mover para a direita">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5l7 7-7 7" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>Direita</span>
-      </button>
+  </section>
+
+  <!-- TELA DE PAUSA (PAUSED) -->
+  <section id="overlay-paused" class="holo-overlay" role="dialog" aria-modal="true" aria-labelledby="title-paused" hidden>
+    <div class="holo-dialog">
+      <p class="hero-kicker">TRANSMISSÃO SUSPENSA</p>
+      <h2 id="title-paused" class="dialog-title">PARTIDA PAUSADA</h2>
+
+      <div class="dialog-actions dialog-actions-stack">
+        <button type="button" id="btn-resume" class="holo-btn holo-btn-primary">CONTINUAR</button>
+        <button type="button" id="btn-restart-pause" class="holo-btn holo-btn-outline">REINICIAR PARTIDA</button>
+        <button type="button" id="btn-menu-pause" class="holo-btn holo-btn-ghost">VOLTAR AO MENU</button>
+      </div>
+
+      <div class="audio-panel">
+        <button type="button" id="btn-audio-pause" class="holo-btn holo-btn-ghost" aria-pressed="false">
+          SOM: ATIVADO
+        </button>
+        <label class="volume-control-label" for="volume-pause">
+          <span>VOLUME</span>
+          <input type="range" id="volume-pause" class="volume-slider" min="0" max="100" value="28">
+        </label>
+      </div>
     </div>
-  </nav>
+  </section>
 
-</div>
+  <!-- TELA DE FIM DE JOGO (GAME OVER) -->
+  <section id="overlay-gameover" class="holo-overlay" role="dialog" aria-modal="true" aria-labelledby="title-gameover" hidden>
+    <div class="holo-dialog">
+      <p class="hero-kicker">COLAPSO DO REATOR</p>
+      <h2 id="title-gameover" class="dialog-title dialog-title-danger">FIM DE JOGO</h2>
 
-<div id="flash" aria-hidden="true"></div>
+      <div id="new-record-badge" class="record-banner" hidden>
+        NOVO RECORDE ESTELAR ESTABELECIDO
+      </div>
 
-<script src="script.js"></script>
+      <div class="results-grid">
+        <div class="result-item">
+          <span>PONTUAÇÃO FINAL</span>
+          <strong id="go-score">0</strong>
+        </div>
+        <div class="result-item">
+          <span>MELHOR PONTUAÇÃO</span>
+          <strong id="go-best" class="stat-accent">0</strong>
+        </div>
+        <div class="result-item">
+          <span>NÍVEL ALCANÇADO</span>
+          <strong id="go-level">1</strong>
+        </div>
+        <div class="result-item">
+          <span>LINHAS ELIMINADAS</span>
+          <strong id="go-lines">0</strong>
+        </div>
+      </div>
+
+      <div class="dialog-actions dialog-actions-stack">
+        <button type="button" id="btn-play-again" class="holo-btn holo-btn-primary">JOGAR NOVAMENTE</button>
+        <button type="button" id="btn-menu-gameover" class="holo-btn holo-btn-ghost">VOLTAR AO MENU</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
 </body>
 </html>
