@@ -170,13 +170,14 @@
   }
 
   /* ==========================================================================
-     SISTEMA DE ÁUDIO HÍBRIDO (MP3 MOBILE/TABLET/PC + WEB AUDIO API)
+     SISTEMA DE ÁUDIO HÍBRIDO (WEB AUDIO BUFFER MP3 NO MOBILE/WEB + FALLBACK FILE://)
      ========================================================================== */
   class AudioSynthesizer {
     constructor(storage) {
       this.storage = storage;
       this.ctx = null;
       this.masterGain = null;
+      this.bgmGain = null;
       this.noiseBuffer = null;
 
       const savedVol = parseInt(this.storage.get('kyberfall_volume', '28'), 10);
@@ -187,7 +188,18 @@
       this.activeVoices = 0;
       this.maxVoices = 10;
 
+      this.isFileProtocol = !window.location || window.location.protocol === 'file:';
+
       // Música de fundo contínua: sounds/the-path-of-the-force.mp3
+      // Web Audio AudioBuffer garante funcionamento 100% no iOS/Android sem depender de HTTP 206 Range
+      this.rawBgmBytes = null;
+      this.bgmBuffer = null;
+      this.bgmDecoding = false;
+      this.bgmSource = null;
+      this.bgmOffset = 0;
+      this.bgmStartCtxTime = 0;
+
+      // Fallback HTMLAudioElement para música de fundo (modo offline file:// no PC)
       this.bgm = null;
       this.bgmConfirmedPlaying = false;
       this.bgmPlayInFlight = false;
@@ -206,9 +218,54 @@
     }
 
     _initMediaElements() {
+      if (this.isFileProtocol) {
+        // Modo local file:// no PC: usa HTMLAudioElement (evita bloqueio CORS de fetch em file://)
+        this._initFallbackHtmlBgm();
+        try {
+          for (let i = 0; i < 3; i++) {
+            const sfx = new Audio('sounds/lightsaber-clash.mp3');
+            sfx.preload = 'auto';
+            sfx.addEventListener('error', () => {
+              this.saberFailed = true;
+            });
+            this.saberPool.push(sfx);
+          }
+        } catch (_) {
+          this.saberFailed = true;
+        }
+      } else {
+        // Em HTTP/HTTPS (mobile, tablet e web), baixa os dois MP3 via GET 200 padrão e reproduz
+        // pelo mesmo motor Web Audio API que funciona com latência zero no iOS e Android
+        this._fetchBinary(
+          'sounds/lightsaber-clash.mp3',
+          (buf) => {
+            this.rawSaberBytes = buf;
+            this.saberFailed = false;
+            this._decodeSaberIfReady();
+          },
+          () => {
+            this.saberFailed = true;
+          }
+        );
+
+        this._fetchBinary(
+          'sounds/the-path-of-the-force.mp3',
+          (buf) => {
+            this.rawBgmBytes = buf;
+            this.bgmFailed = false;
+            this._decodeBgmIfReady();
+          },
+          () => {
+            this._initFallbackHtmlBgm();
+          }
+        );
+      }
+    }
+
+    _initFallbackHtmlBgm() {
+      if (this.bgm) return;
       try {
-        // Usa elemento <audio> presente no DOM para máxima compatibilidade no iOS Safari e Android Chrome
-        this.bgm = document.getElementById('bgm-audio') || new Audio('sounds/the-path-of-the-force.mp3');
+        this.bgm = new Audio('sounds/the-path-of-the-force.mp3');
         this.bgm.loop = true;
         this.bgm.preload = 'auto';
         this.bgm.setAttribute('playsinline', '');
@@ -231,91 +288,162 @@
           this.bgmFailed = true;
           this.bgmPlayInFlight = false;
         });
-
-        // Fallback HTMLAudioElement para modo offline local (file:// no PC)
-        const baseSaber = document.getElementById('saber-audio') || new Audio('sounds/lightsaber-clash.mp3');
-        baseSaber.preload = 'auto';
-        baseSaber.setAttribute('playsinline', '');
-        this.saberPool.push(baseSaber);
-
-        if (!window.location || window.location.protocol === 'file:') {
-          for (let i = 0; i < 2; i++) {
-            const clone = new Audio('sounds/lightsaber-clash.mp3');
-            clone.preload = 'auto';
-            this.saberPool.push(clone);
-          }
-        } else {
-          // Em HTTP/HTTPS (mobile, tablet e web), carrega os bytes do MP3 para tocar via Web Audio API
-          // sem interromper a música de fundo no iOS/Android e sem bloqueio em quedas automáticas
-          this._loadSaberArrayBuffer();
-        }
       } catch (_) {
         this.bgmFailed = true;
-        this.saberFailed = true;
       }
     }
 
-    _loadSaberArrayBuffer() {
-      const onBytes = (buf) => {
-        if (!buf || buf.byteLength === 0) return;
-        this.rawSaberBytes = buf;
-        this.saberFailed = false;
-        this._decodeSaberIfReady();
+    _fetchBinary(url, onSuccess, onFailure) {
+      const handleBuffer = (buf) => {
+        if (buf && buf.byteLength > 0) {
+          onSuccess(buf);
+        } else if (onFailure) {
+          onFailure();
+        }
       };
 
       const loadViaXHR = () => {
         try {
           const xhr = new XMLHttpRequest();
-          xhr.open('GET', 'sounds/lightsaber-clash.mp3', true);
+          xhr.open('GET', url, true);
           xhr.responseType = 'arraybuffer';
           xhr.onload = () => {
             if ((xhr.status >= 200 && xhr.status < 300) || xhr.status === 0) {
-              onBytes(xhr.response);
+              handleBuffer(xhr.response);
+            } else if (onFailure) {
+              onFailure();
             }
           };
+          xhr.onerror = () => {
+            if (onFailure) onFailure();
+          };
           xhr.send();
-        } catch (_) {}
+        } catch (_) {
+          if (onFailure) onFailure();
+        }
       };
 
       if (typeof window.fetch === 'function') {
-        window.fetch('sounds/lightsaber-clash.mp3')
+        window.fetch(url)
           .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error('HTTP ' + res.status))))
-          .then(onBytes)
+          .then(handleBuffer)
           .catch(loadViaXHR);
       } else {
         loadViaXHR();
       }
     }
 
-    _decodeSaberIfReady() {
-      if (!this.ctx || !this.rawSaberBytes || this.saberBuffer || this.saberDecoding) return;
-      this.saberDecoding = true;
-
+    _decodeAudioBuffer(rawBytes, onDecoded, onError) {
+      if (!this.ctx || !rawBytes) return;
       let settled = false;
-      const onDecoded = (decoded) => {
+      const done = (decoded) => {
         if (settled) return;
         settled = true;
-        this.saberDecoding = false;
         if (decoded) {
-          this.saberBuffer = decoded;
-          this.saberFailed = false;
+          onDecoded(decoded);
+        } else {
+          onError();
         }
       };
-      const onError = () => {
+      const fail = () => {
         if (settled) return;
         settled = true;
-        this.saberDecoding = false;
+        onError();
       };
 
       try {
-        const copy = this.rawSaberBytes.slice(0);
-        const maybePromise = this.ctx.decodeAudioData(copy, onDecoded, onError);
+        const copy = rawBytes.slice(0);
+        const maybePromise = this.ctx.decodeAudioData(copy, done, fail);
         if (maybePromise && typeof maybePromise.then === 'function') {
-          maybePromise.then(onDecoded).catch(onError);
+          maybePromise.then(done).catch(fail);
         }
       } catch (_) {
-        onError();
+        fail();
       }
+    }
+
+    _decodeSaberIfReady() {
+      if (!this.ctx || !this.rawSaberBytes || this.saberBuffer || this.saberDecoding) return;
+      this.saberDecoding = true;
+      this._decodeAudioBuffer(
+        this.rawSaberBytes,
+        (decoded) => {
+          this.saberDecoding = false;
+          this.saberBuffer = decoded;
+          this.saberFailed = false;
+          this.rawSaberBytes = null;
+        },
+        () => {
+          this.saberDecoding = false;
+        }
+      );
+    }
+
+    _decodeBgmIfReady() {
+      if (!this.ctx || !this.rawBgmBytes || this.bgmBuffer || this.bgmDecoding) return;
+      this.bgmDecoding = true;
+      this._decodeAudioBuffer(
+        this.rawBgmBytes,
+        (decoded) => {
+          this.bgmDecoding = false;
+          this.bgmBuffer = decoded;
+          this.bgmFailed = false;
+          this.rawBgmBytes = null;
+          this._startWebAudioBGM();
+        },
+        () => {
+          this.bgmDecoding = false;
+          this._initFallbackHtmlBgm();
+          this._tryStartBGM();
+        }
+      );
+    }
+
+    _startWebAudioBGM() {
+      if (!this.ctx || !this.masterGain || !this.bgmBuffer) return false;
+      if (this.muted || this.volume <= 0.001) return false;
+
+      if (this.ctx.state !== 'running') {
+        this.ctx.resume().catch(() => {});
+      }
+
+      if (this.bgmSource) return true;
+
+      try {
+        if (!this.bgmGain) {
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = 0.85;
+          this.bgmGain.connect(this.masterGain);
+        }
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.bgmBuffer;
+        src.loop = true;
+        src.connect(this.bgmGain);
+
+        const dur = this.bgmBuffer.duration || 1;
+        const offset = ((this.bgmOffset % dur) + dur) % dur;
+        src.start(0, offset);
+
+        this.bgmSource = src;
+        this.bgmStartCtxTime = this.ctx.currentTime - offset;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    _stopWebAudioBGM() {
+      if (!this.bgmSource) return;
+      try {
+        if (this.ctx && this.bgmBuffer) {
+          const dur = this.bgmBuffer.duration || 1;
+          this.bgmOffset = Math.max(0, (this.ctx.currentTime - this.bgmStartCtxTime) % dur);
+        }
+        this.bgmSource.stop(0);
+        this.bgmSource.disconnect();
+      } catch (_) {}
+      this.bgmSource = null;
     }
 
     _getBgmVolume() {
@@ -330,7 +458,20 @@
     }
 
     _tryStartBGM() {
-      if (!this.bgm || this.bgmFailed || this.muted || this.volume <= 0.001) return;
+      if (this.muted || this.volume <= 0.001) return;
+
+      // 1. Prioridade em HTTP/HTTPS (mobile, tablet e web): Web Audio AudioBufferSourceNode
+      if (this.bgmBuffer && this.ctx && this.masterGain) {
+        this._startWebAudioBGM();
+        return;
+      }
+      if (this.rawBgmBytes && this.ctx) {
+        this._decodeBgmIfReady();
+        return;
+      }
+
+      // 2. Fallback HTMLAudioElement (modo local file:// no PC)
+      if (!this.bgm || this.bgmFailed) return;
       if (this.bgmConfirmedPlaying && !this.bgm.paused) return;
       if (this.bgmPlayInFlight) return;
 
@@ -365,7 +506,7 @@
 
       // 1. Prioridade: Web Audio API AudioBuffer (mistura sobre a música sem pausá-la no iOS/Android)
       if (this.saberBuffer && this.ctx && this.masterGain) {
-        if (this.ctx.state === 'suspended') {
+        if (this.ctx.state !== 'running') {
           this.ctx.resume().catch(() => {});
         }
         try {
@@ -403,11 +544,6 @@
     }
 
     unlock(fromTrustedGesture = false) {
-      // Inicia a música de fundo prioritariamente dentro da pilha síncrona do gesto (click / touchend / keydown)
-      if (fromTrustedGesture) {
-        this._tryStartBGM();
-      }
-
       if (!this.ctx && fromTrustedGesture) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
@@ -424,7 +560,7 @@
       }
 
       if (this.ctx) {
-        if (this.ctx.state === 'suspended') {
+        if (this.ctx.state !== 'running') {
           const res = this.ctx.resume();
           if (res && typeof res.then === 'function') {
             res.then(() => {
@@ -432,9 +568,11 @@
                 this.iosUnlocked = true;
               }
               this._decodeSaberIfReady();
+              this._decodeBgmIfReady();
+              this._startWebAudioBGM();
             }).catch(() => {});
           }
-        } else if (this.ctx.state === 'running') {
+        } else {
           this.iosUnlocked = true;
         }
 
@@ -450,6 +588,11 @@
         }
 
         this._decodeSaberIfReady();
+        this._decodeBgmIfReady();
+      }
+
+      if (fromTrustedGesture) {
+        this._tryStartBGM();
       }
     }
 
@@ -488,7 +631,16 @@
     }
 
     _syncGain() {
-      // Sincroniza música de fundo contínua (the-path-of-the-force.mp3)
+      // Sincroniza música via Web Audio Buffer
+      if (this.bgmBuffer) {
+        if (this.muted || this.volume <= 0.001) {
+          this._stopWebAudioBGM();
+        } else {
+          this._startWebAudioBGM();
+        }
+      }
+
+      // Sincroniza fallback HTMLAudioElement (modo local file://)
       if (this.bgm && !this.bgmFailed) {
         this.bgm.muted = this.muted;
         try {
@@ -496,12 +648,12 @@
         } catch (_) {}
         if (this.muted || this.volume <= 0.001) {
           if (!this.bgm.paused) this.bgm.pause();
-        } else {
+        } else if (!this.bgmBuffer) {
           this._tryStartBGM();
         }
       }
 
-      // Sincroniza pool do efeito de sabre (lightsaber-clash.mp3)
+      // Sincroniza pool fallback do sabre
       for (let i = 0; i < this.saberPool.length; i++) {
         this.saberPool[i].muted = this.muted;
         if (this.muted) {
