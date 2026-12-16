@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Jogo educativo bíblico do Jardim do Éden, com cinco níveis e seis temas de estudo em perspectiva reformada.">
+  <meta name="theme-color" content="#11432d">
+  <title>Jardim do Éden | Jogo da cobrinha</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-wrap">
+    <div class="game-stage" id="gameStage" data-state="loading">
+      <canvas id="gameCanvas" width="900" height="1600" aria-label="Tabuleiro do Jardim do Éden. Deslize para mover a cobrinha. Use também as setas do teclado."></canvas>
+      <header id="gameHud" class="game-hud" aria-label="Indicadores da partida">
+        <div class="score-capsule score" aria-label="Pontuação">
+          <div class="capsule-text"><span>Pontos</span><strong id="scoreValue">0</strong></div>
+        </div>
+        <div class="score-capsule record" aria-label="Recorde">
+          <div class="capsule-text"><span>Recorde</span><strong id="recordValue">0</strong></div>
+        </div>
+        <button id="soundButton" type="button" class="image-button sound-button" aria-label="Ativar som" aria-pressed="false" title="Ativar som" disabled><img id="soundIcon" src="assets/ui/sound_off.webp" alt="" draggable="false"><span class="icon-fallback" hidden>Som</span></button>
+        <button id="pauseButton" type="button" class="image-button pause-button" aria-label="Pausar partida" title="Pausar" disabled><img id="pauseIcon" src="assets/ui/pause.webp" alt="" draggable="false"><span class="icon-fallback" hidden>Pausa</span></button>
+      </header>
+      <button class="learning-shortcut" id="learningButton" type="button" aria-label="Abrir biblioteca bíblica" disabled><img src="assets/ui/bible.webp" alt="" draggable="false"><span id="learningHud">0/6 estudados</span></button>
+      <footer id="gameFooter" class="in-game-footer" aria-label="Progresso da rodada">
+        <div class="progress-row">
+          <span class="fruit-counter"><img src="assets/fruits/apple.webp" alt="" draggable="false"><span id="fruitValue">0 frutas</span></span>
+          <span class="level-counter" id="levelValue">Nível 1</span>
+        </div>
+        <div class="level-meter">
+          <div id="levelProgress" class="level-progress" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="levelProgressFill"></div>
+          </div>
+          <span id="levelProgressLabel">5 frutas até o nível 2</span>
+        </div>
+      </footer>
+      <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText">
+        <div class="dialog-panel">
+          <img class="hero-snake" id="heroSnake" src="assets/snake/head_happy.webp" alt="" draggable="false">
+          <h1 class="initial-title" id="overlayTitle" tabindex="-1">Jardim do Éden</h1>
+          <p class="dialog-description" id="overlayText">Preparando o jardim...</p>
+          <div class="loading-meter" id="loadingMeter" role="progressbar" aria-label="Carregamento de imagens" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="loadingBar"></div></div>
+          <div class="round-summary" id="roundSummary" hidden>
+            <div><span>Pontuação</span><strong id="summaryScore">0</strong></div>
+            <div><span>Frutas</span><strong id="summaryFruits">0</strong></div>
+            <div><span>Nível</span><strong id="summaryLevel">1</strong></div>
+          </div>
+          <div class="dialog-actions" id="dialogActions"></div>
+          <button type="button" id="dialogSoundButton" class="dialog-sound" aria-label="Ativar som" aria-pressed="false" hidden><img id="dialogSoundIcon" src="assets/ui/sound_off.webp" alt="" draggable="false"><span id="dialogSoundLabel">Som desligado</span></button>
+          <p class="keyboard-hint" id="keyboardHint">Deslize para mover. No computador, use as setas ou WASD.</p>
+          <p class="version-label" id="versionLabel">Versão 1.0.0 RC1</p>
+          <p id="assetNotice" class="asset-notice" hidden></p>
+        </div>
+      </section>
+      <section id="educationOverlay" class="education-overlay" role="dialog" aria-modal="true" aria-labelledby="educationTitle" hidden>
+        <div class="education-panel">
+          <header class="education-header">
+            <h2 id="educationTitle" class="education-title" tabindex="-1">Biblioteca bíblica</h2>
+            <button type="button" class="education-close" aria-label="Fechar estudo">×</button>
+          </header>
+          <div class="education-body"></div>
+        </div>
+      </section>
+      <div id="announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    </div>
+  </main>
+  <noscript>Ative o JavaScript para jogar.</noscript>
+  <script src="assets-manifest.js"></script>
+  <script src="assets-loader.js"></script>
+  <script src="desafios-biblicos.js"></script>
+  <script src="education.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

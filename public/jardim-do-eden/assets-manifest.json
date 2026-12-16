@@ -1,0 +1,3335 @@
+{
+  "project": "Jardim do Éden",
+  "version": "1.0",
+  "language": "pt-BR",
+  "target": "HTML5 Canvas 2D, tabuleiro 9:16 responsivo, mobile e desktop",
+  "assets": [
+    {
+      "id": "background.eden_mobile",
+      "categoria": "backgrounds",
+      "nome": "Jardim do Éden, mobile 9:16",
+      "path": "assets/backgrounds/eden_mobile.webp",
+      "width": 900,
+      "height": 1600,
+      "alpha": false,
+      "bytes_webp": 360608,
+      "source_crop": [
+        0,
+        0,
+        941,
+        1672
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "background",
+      "gameplay": true,
+      "source_reference": "originais/01_background_eden_mobile.png"
+    },
+    {
+      "id": "snake.head_neutral",
+      "categoria": "snake",
+      "nome": "Cabeça curiosa",
+      "path": "assets/snake/head_neutral.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 11808,
+      "source_crop": [
+        0,
+        0,
+        418,
+        418
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Ponto lógico no centro; calibrar ligação ao corpo no jogo.",
+      "content_bounds": [
+        14,
+        53,
+        242,
+        204
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.head_happy",
+      "categoria": "snake",
+      "nome": "Cabeça alegre",
+      "path": "assets/snake/head_happy.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12050,
+      "source_crop": [
+        418,
+        0,
+        836,
+        418
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Ponto lógico no centro; calibrar ligação ao corpo no jogo.",
+      "content_bounds": [
+        13,
+        52,
+        242,
+        203
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.head_eating",
+      "categoria": "snake",
+      "nome": "Cabeça comendo",
+      "path": "assets/snake/head_eating.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12518,
+      "source_crop": [
+        836,
+        0,
+        1254,
+        418
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Ponto lógico no centro; calibrar ligação ao corpo no jogo.",
+      "content_bounds": [
+        14,
+        42,
+        242,
+        213
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.head_surprised",
+      "categoria": "snake",
+      "nome": "Cabeça surpresa",
+      "path": "assets/snake/head_surprised.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12518,
+      "source_crop": [
+        0,
+        418,
+        418,
+        836
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Ponto lógico no centro; calibrar ligação ao corpo no jogo.",
+      "content_bounds": [
+        14,
+        45,
+        242,
+        210
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.head_focused",
+      "categoria": "snake",
+      "nome": "Cabeça concentrada",
+      "path": "assets/snake/head_focused.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12176,
+      "source_crop": [
+        418,
+        418,
+        836,
+        836
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Ponto lógico no centro; calibrar ligação ao corpo no jogo.",
+      "content_bounds": [
+        14,
+        50,
+        242,
+        205
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.head_sad",
+      "categoria": "snake",
+      "nome": "Cabeça triste",
+      "path": "assets/snake/head_sad.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 11744,
+      "source_crop": [
+        836,
+        418,
+        1254,
+        836
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Ponto lógico no centro; calibrar ligação ao corpo no jogo.",
+      "content_bounds": [
+        13,
+        50,
+        243,
+        206
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.body_straight",
+      "categoria": "snake",
+      "nome": "Corpo reto",
+      "path": "assets/snake/body_straight.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 8880,
+      "source_crop": [
+        0,
+        836,
+        418,
+        1254
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Sobrepor as bordas dos segmentos; testar continuidade.",
+      "content_bounds": [
+        10,
+        80,
+        246,
+        175
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.body_curve",
+      "categoria": "snake",
+      "nome": "Corpo curvo",
+      "path": "assets/snake/body_curve.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12904,
+      "source_crop": [
+        418,
+        836,
+        836,
+        1254
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "left_to_down",
+      "notes": "Sobrepor as bordas dos segmentos; testar continuidade.",
+      "content_bounds": [
+        10,
+        21,
+        245,
+        236
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "snake.tail",
+      "categoria": "snake",
+      "nome": "Cauda",
+      "path": "assets/snake/tail.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 8222,
+      "source_crop": [
+        836,
+        836,
+        1254,
+        1254
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "snake",
+      "gameplay": true,
+      "render_cells": [
+        1,
+        1
+      ],
+      "orientation": "right",
+      "notes": "Sobrepor as bordas dos segmentos; testar continuidade.",
+      "content_bounds": [
+        10,
+        80,
+        246,
+        177
+      ],
+      "source_reference": "originais/02_snake_atlas_final.png"
+    },
+    {
+      "id": "fruit.apple",
+      "categoria": "fruits",
+      "nome": "Maçã",
+      "path": "assets/fruits/apple.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 9338,
+      "source_crop": [
+        0,
+        0,
+        444,
+        444
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 10,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        19,
+        12,
+        172,
+        181
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.grapes",
+      "categoria": "fruits",
+      "nome": "Uvas",
+      "path": "assets/fruits/grapes.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 10848,
+      "source_crop": [
+        444,
+        0,
+        887,
+        444
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 15,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        24,
+        11,
+        167,
+        181
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.pear",
+      "categoria": "fruits",
+      "nome": "Pera",
+      "path": "assets/fruits/pear.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 6460,
+      "source_crop": [
+        887,
+        0,
+        1330,
+        444
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 10,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        35,
+        11,
+        157,
+        181
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.pomegranate",
+      "categoria": "fruits",
+      "nome": "Romã",
+      "path": "assets/fruits/pomegranate.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 9184,
+      "source_crop": [
+        1330,
+        0,
+        1774,
+        444
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 20,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        22,
+        11,
+        169,
+        181
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.fig",
+      "categoria": "fruits",
+      "nome": "Figo",
+      "path": "assets/fruits/fig.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 11696,
+      "source_crop": [
+        0,
+        444,
+        444,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 15,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        12,
+        13,
+        181,
+        178
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.orange",
+      "categoria": "fruits",
+      "nome": "Laranja",
+      "path": "assets/fruits/orange.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 10702,
+      "source_crop": [
+        444,
+        444,
+        887,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 10,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        13,
+        11,
+        178,
+        181
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.strawberries",
+      "categoria": "fruits",
+      "nome": "Morangos",
+      "path": "assets/fruits/strawberries.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 12554,
+      "source_crop": [
+        887,
+        444,
+        1330,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 15,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        11,
+        17,
+        181,
+        175
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "fruit.dates",
+      "categoria": "fruits",
+      "nome": "Tâmaras",
+      "path": "assets/fruits/dates.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 12880,
+      "source_crop": [
+        1330,
+        444,
+        1774,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "collectible",
+      "gameplay": true,
+      "points": 20,
+      "render_cells": [
+        0.82,
+        0.82
+      ],
+      "collision": {
+        "grid": [
+          1,
+          1
+        ],
+        "collectible": true
+      },
+      "content_bounds": [
+        11,
+        11,
+        180,
+        179
+      ],
+      "source_reference": "originais/03_fruits_atlas.png"
+    },
+    {
+      "id": "tree.fig_tree",
+      "categoria": "trees",
+      "nome": "Figueira",
+      "path": "assets/trees/fig_tree.webp",
+      "width": 384,
+      "height": 384,
+      "alpha": true,
+      "bytes_webp": 47212,
+      "source_crop": [
+        17,
+        11,
+        511,
+        479
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "placement": "border",
+      "collision": {
+        "enabled": false
+      },
+      "notes": "Espécies e forma ilustrativas; a árvore majestosa não identifica a árvore proibida.",
+      "content_bounds": [
+        15,
+        36,
+        369,
+        369
+      ],
+      "source_reference": "originais/04_trees_atlas.png"
+    },
+    {
+      "id": "tree.pomegranate_tree",
+      "categoria": "trees",
+      "nome": "Romãzeira",
+      "path": "assets/trees/pomegranate_tree.webp",
+      "width": 384,
+      "height": 384,
+      "alpha": true,
+      "bytes_webp": 49706,
+      "source_crop": [
+        534,
+        16,
+        1004,
+        477
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "placement": "border",
+      "collision": {
+        "enabled": false
+      },
+      "notes": "Espécies e forma ilustrativas; a árvore majestosa não identifica a árvore proibida.",
+      "content_bounds": [
+        15,
+        22,
+        369,
+        369
+      ],
+      "source_reference": "originais/04_trees_atlas.png"
+    },
+    {
+      "id": "tree.date_palm",
+      "categoria": "trees",
+      "nome": "Tamareira",
+      "path": "assets/trees/date_palm.webp",
+      "width": 384,
+      "height": 384,
+      "alpha": true,
+      "bytes_webp": 56936,
+      "source_crop": [
+        1025,
+        11,
+        1519,
+        479
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "placement": "border",
+      "collision": {
+        "enabled": false
+      },
+      "notes": "Espécies e forma ilustrativas; a árvore majestosa não identifica a árvore proibida.",
+      "content_bounds": [
+        15,
+        36,
+        369,
+        369
+      ],
+      "source_reference": "originais/04_trees_atlas.png"
+    },
+    {
+      "id": "tree.grapevine",
+      "categoria": "trees",
+      "nome": "Videira",
+      "path": "assets/trees/grapevine.webp",
+      "width": 384,
+      "height": 384,
+      "alpha": true,
+      "bytes_webp": 49388,
+      "source_crop": [
+        13,
+        531,
+        504,
+        973
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "placement": "border",
+      "collision": {
+        "enabled": false
+      },
+      "notes": "Espécies e forma ilustrativas; a árvore majestosa não identifica a árvore proibida.",
+      "content_bounds": [
+        15,
+        52,
+        369,
+        369
+      ],
+      "source_reference": "originais/04_trees_atlas.png"
+    },
+    {
+      "id": "tree.orange_tree",
+      "categoria": "trees",
+      "nome": "Laranjeira",
+      "path": "assets/trees/orange_tree.webp",
+      "width": 384,
+      "height": 384,
+      "alpha": true,
+      "bytes_webp": 46026,
+      "source_crop": [
+        522,
+        528,
+        941,
+        974
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "placement": "border",
+      "collision": {
+        "enabled": false
+      },
+      "notes": "Espécies e forma ilustrativas; a árvore majestosa não identifica a árvore proibida.",
+      "content_bounds": [
+        25,
+        15,
+        357,
+        369
+      ],
+      "source_reference": "originais/04_trees_atlas.png"
+    },
+    {
+      "id": "tree.majestic_tree",
+      "categoria": "trees",
+      "nome": "Árvore majestosa",
+      "path": "assets/trees/majestic_tree.webp",
+      "width": 384,
+      "height": 384,
+      "alpha": true,
+      "bytes_webp": 47318,
+      "source_crop": [
+        948,
+        491,
+        1536,
+        992
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.96
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "placement": "border",
+      "collision": {
+        "enabled": false
+      },
+      "notes": "Espécies e forma ilustrativas; a árvore majestosa não identifica a árvore proibida.",
+      "content_bounds": [
+        14,
+        70,
+        370,
+        369
+      ],
+      "source_reference": "originais/04_trees_atlas.png"
+    },
+    {
+      "id": "nature.rock",
+      "categoria": "nature",
+      "nome": "Rocha arredondada",
+      "path": "assets/nature/rock.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 10898,
+      "source_crop": [
+        36,
+        77,
+        411,
+        378
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "obstacle",
+      "gameplay": true,
+      "collision": {
+        "enabled": true,
+        "grid": [
+          1,
+          1
+        ]
+      },
+      "render_cells": [
+        1,
+        1
+      ],
+      "content_bounds": [
+        13,
+        37,
+        244,
+        220
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.mossy_rocks",
+      "categoria": "nature",
+      "nome": "Pedras com musgo",
+      "path": "assets/nature/mossy_rocks.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 13338,
+      "source_crop": [
+        463,
+        72,
+        860,
+        385
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "obstacle",
+      "gameplay": true,
+      "collision": {
+        "enabled": true,
+        "grid": [
+          2,
+          1
+        ]
+      },
+      "render_cells": [
+        2,
+        1
+      ],
+      "content_bounds": [
+        12,
+        38,
+        244,
+        219
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.shrub",
+      "categoria": "nature",
+      "nome": "Arbusto",
+      "path": "assets/nature/shrub.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 16560,
+      "source_crop": [
+        904,
+        53,
+        1310,
+        391
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "obstacle",
+      "gameplay": true,
+      "collision": {
+        "enabled": true,
+        "grid": [
+          1,
+          1
+        ]
+      },
+      "render_cells": [
+        1,
+        1
+      ],
+      "content_bounds": [
+        13,
+        32,
+        244,
+        223
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.fallen_log",
+      "categoria": "nature",
+      "nome": "Tronco caído",
+      "path": "assets/nature/fallen_log.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 14724,
+      "source_crop": [
+        1343,
+        79,
+        1743,
+        369
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "obstacle",
+      "gameplay": true,
+      "collision": {
+        "enabled": true,
+        "grid": [
+          2,
+          1
+        ]
+      },
+      "render_cells": [
+        2,
+        1
+      ],
+      "content_bounds": [
+        12,
+        45,
+        243,
+        210
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.fern",
+      "categoria": "nature",
+      "nome": "Samambaia",
+      "path": "assets/nature/fern.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 22194,
+      "source_crop": [
+        16,
+        488,
+        451,
+        838
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "collision": {
+        "enabled": false,
+        "grid": [
+          1,
+          1
+        ]
+      },
+      "render_cells": [
+        1,
+        1
+      ],
+      "content_bounds": [
+        12,
+        36,
+        243,
+        220
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.wildflowers",
+      "categoria": "nature",
+      "nome": "Flores silvestres",
+      "path": "assets/nature/wildflowers.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 17978,
+      "source_crop": [
+        471,
+        510,
+        859,
+        800
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "collision": {
+        "enabled": false,
+        "grid": [
+          1,
+          1
+        ]
+      },
+      "render_cells": [
+        1,
+        1
+      ],
+      "content_bounds": [
+        12,
+        42,
+        243,
+        213
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.mushrooms",
+      "categoria": "nature",
+      "nome": "Cogumelos",
+      "path": "assets/nature/mushrooms.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 14170,
+      "source_crop": [
+        906,
+        496,
+        1288,
+        803
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "decoration",
+      "gameplay": true,
+      "collision": {
+        "enabled": false,
+        "grid": [
+          1,
+          1
+        ]
+      },
+      "render_cells": [
+        1,
+        1
+      ],
+      "content_bounds": [
+        13,
+        36,
+        243,
+        220
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "nature.pond",
+      "categoria": "nature",
+      "nome": "Lagoa cristalina",
+      "path": "assets/nature/pond.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 16586,
+      "source_crop": [
+        1315,
+        491,
+        1758,
+        822
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "obstacle",
+      "gameplay": true,
+      "collision": {
+        "enabled": true,
+        "grid": [
+          2,
+          2
+        ]
+      },
+      "render_cells": [
+        2,
+        2
+      ],
+      "content_bounds": [
+        12,
+        43,
+        243,
+        213
+      ],
+      "source_reference": "originais/04_nature_atlas.png"
+    },
+    {
+      "id": "ui.hud_panel",
+      "categoria": "ui",
+      "nome": "Painel HUD",
+      "path": "assets/ui/hud_panel.webp",
+      "width": 480,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 19410,
+      "source_crop": [
+        5,
+        90,
+        401,
+        304
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "panel",
+      "gameplay": true,
+      "text_area_normalized": [
+        0.08,
+        0.16,
+        0.84,
+        0.68
+      ],
+      "content_bounds": [
+        16,
+        11,
+        462,
+        243
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.score_capsule",
+      "categoria": "ui",
+      "nome": "Cápsula da pontuação",
+      "path": "assets/ui/score_capsule.webp",
+      "width": 448,
+      "height": 208,
+      "alpha": true,
+      "bytes_webp": 16364,
+      "source_crop": [
+        402,
+        127,
+        734,
+        281
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "panel",
+      "gameplay": true,
+      "text_area_normalized": [
+        0.34,
+        0.22,
+        0.58,
+        0.56
+      ],
+      "content_bounds": [
+        12,
+        12,
+        435,
+        196
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.record_capsule",
+      "categoria": "ui",
+      "nome": "Cápsula do recorde",
+      "path": "assets/ui/record_capsule.webp",
+      "width": 448,
+      "height": 208,
+      "alpha": true,
+      "bytes_webp": 17456,
+      "source_crop": [
+        738,
+        126,
+        1075,
+        282
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "panel",
+      "gameplay": true,
+      "text_area_normalized": [
+        0.34,
+        0.22,
+        0.58,
+        0.56
+      ],
+      "content_bounds": [
+        14,
+        12,
+        435,
+        197
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.pause",
+      "categoria": "ui",
+      "nome": "Pausa",
+      "path": "assets/ui/pause.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 9880,
+      "source_crop": [
+        40,
+        349,
+        335,
+        645
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        9,
+        9,
+        182,
+        182
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.sound_on",
+      "categoria": "ui",
+      "nome": "Som ligado",
+      "path": "assets/ui/sound_on.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 11088,
+      "source_crop": [
+        392,
+        348,
+        688,
+        644
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        9,
+        9,
+        183,
+        183
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.sound_off",
+      "categoria": "ui",
+      "nome": "Som desligado",
+      "path": "assets/ui/sound_off.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 11378,
+      "source_crop": [
+        750,
+        348,
+        1046,
+        644
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        8,
+        9,
+        183,
+        183
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.play",
+      "categoria": "ui",
+      "nome": "Jogar/continuar",
+      "path": "assets/ui/play.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 10072,
+      "source_crop": [
+        37,
+        674,
+        337,
+        975
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        8,
+        8,
+        183,
+        184
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.restart",
+      "categoria": "ui",
+      "nome": "Reiniciar",
+      "path": "assets/ui/restart.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 11334,
+      "source_crop": [
+        389,
+        674,
+        689,
+        975
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        8,
+        8,
+        183,
+        184
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.home",
+      "categoria": "ui",
+      "nome": "Início",
+      "path": "assets/ui/home.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 10546,
+      "source_crop": [
+        745,
+        674,
+        1045,
+        975
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        9,
+        8,
+        184,
+        184
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.bible",
+      "categoria": "ui",
+      "nome": "Bíblia",
+      "path": "assets/ui/bible.webp",
+      "width": 192,
+      "height": 192,
+      "alpha": true,
+      "bytes_webp": 12118,
+      "source_crop": [
+        21,
+        1041,
+        339,
+        1365
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "button",
+      "gameplay": true,
+      "content_bounds": [
+        10,
+        8,
+        182,
+        184
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.progress_track",
+      "categoria": "ui",
+      "nome": "Trilho de progresso",
+      "path": "assets/ui/progress_track.webp",
+      "width": 512,
+      "height": 144,
+      "alpha": true,
+      "bytes_webp": 10082,
+      "source_crop": [
+        341,
+        1146,
+        739,
+        1263
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "panel",
+      "gameplay": true,
+      "text_area_normalized": [
+        0.08,
+        0.16,
+        0.84,
+        0.68
+      ],
+      "content_bounds": [
+        25,
+        11,
+        487,
+        133
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "ui.education_panel",
+      "categoria": "ui",
+      "nome": "Painel educativo",
+      "path": "assets/ui/education_panel.webp",
+      "width": 384,
+      "height": 448,
+      "alpha": true,
+      "bytes_webp": 18446,
+      "source_crop": [
+        732,
+        1008,
+        1076,
+        1405
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "panel",
+      "gameplay": true,
+      "text_area_normalized": [
+        0.08,
+        0.16,
+        0.84,
+        0.68
+      ],
+      "content_bounds": [
+        10,
+        11,
+        376,
+        435
+      ],
+      "source_reference": "originais/05_ui_atlas.png"
+    },
+    {
+      "id": "education.creation",
+      "categoria": "education",
+      "nome": "A bondade da criação",
+      "path": "assets/education/creation.webp",
+      "width": 384,
+      "height": 512,
+      "alpha": true,
+      "bytes_webp": 44640,
+      "source_crop": [
+        166,
+        5,
+        559,
+        510
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "educational_card",
+      "gameplay": true,
+      "bible_reference": "Gênesis 1:31",
+      "text_area_normalized": [
+        0.08,
+        0.52,
+        0.84,
+        0.41
+      ],
+      "notes": "Inserir texto em HTML/CSS; não gravar versículos no sprite.",
+      "content_bounds": [
+        10,
+        20,
+        375,
+        492
+      ],
+      "source_reference": "originais/06_educational_cards_atlas.png"
+    },
+    {
+      "id": "education.provision",
+      "categoria": "education",
+      "nome": "A provisão divina",
+      "path": "assets/education/provision.webp",
+      "width": 384,
+      "height": 512,
+      "alpha": true,
+      "bytes_webp": 53414,
+      "source_crop": [
+        574,
+        5,
+        966,
+        510
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "educational_card",
+      "gameplay": true,
+      "bible_reference": "Gênesis 2:8-9",
+      "text_area_normalized": [
+        0.08,
+        0.52,
+        0.84,
+        0.41
+      ],
+      "notes": "Inserir texto em HTML/CSS; não gravar versículos no sprite.",
+      "content_bounds": [
+        10,
+        18,
+        374,
+        492
+      ],
+      "source_reference": "originais/06_educational_cards_atlas.png"
+    },
+    {
+      "id": "education.cultural_mandate",
+      "categoria": "education",
+      "nome": "O mandato cultural",
+      "path": "assets/education/cultural_mandate.webp",
+      "width": 384,
+      "height": 512,
+      "alpha": true,
+      "bytes_webp": 50584,
+      "source_crop": [
+        978,
+        5,
+        1373,
+        511
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "educational_card",
+      "gameplay": true,
+      "bible_reference": "Gênesis 1:28; 2:15",
+      "text_area_normalized": [
+        0.08,
+        0.52,
+        0.84,
+        0.41
+      ],
+      "notes": "Inserir texto em HTML/CSS; não gravar versículos no sprite.",
+      "content_bounds": [
+        10,
+        20,
+        374,
+        491
+      ],
+      "source_reference": "originais/06_educational_cards_atlas.png"
+    },
+    {
+      "id": "education.command",
+      "categoria": "education",
+      "nome": "O mandamento de Deus",
+      "path": "assets/education/command.webp",
+      "width": 384,
+      "height": 512,
+      "alpha": true,
+      "bytes_webp": 50212,
+      "source_crop": [
+        164,
+        513,
+        559,
+        1020
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "educational_card",
+      "gameplay": true,
+      "bible_reference": "Gênesis 2:16-17",
+      "text_area_normalized": [
+        0.08,
+        0.52,
+        0.84,
+        0.41
+      ],
+      "notes": "Inserir texto em HTML/CSS; não gravar versículos no sprite.",
+      "content_bounds": [
+        10,
+        20,
+        375,
+        492
+      ],
+      "source_reference": "originais/06_educational_cards_atlas.png"
+    },
+    {
+      "id": "education.fall",
+      "categoria": "education",
+      "nome": "A queda e o pecado",
+      "path": "assets/education/fall.webp",
+      "width": 384,
+      "height": 512,
+      "alpha": true,
+      "bytes_webp": 38010,
+      "source_crop": [
+        572,
+        514,
+        967,
+        1020
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "educational_card",
+      "gameplay": true,
+      "bible_reference": "Gênesis 3:1-19",
+      "text_area_normalized": [
+        0.08,
+        0.52,
+        0.84,
+        0.41
+      ],
+      "notes": "Inserir texto em HTML/CSS; não gravar versículos no sprite.",
+      "content_bounds": [
+        10,
+        20,
+        374,
+        491
+      ],
+      "source_reference": "originais/06_educational_cards_atlas.png"
+    },
+    {
+      "id": "education.redemption",
+      "categoria": "education",
+      "nome": "A promessa de redenção",
+      "path": "assets/education/redemption.webp",
+      "width": 384,
+      "height": 512,
+      "alpha": true,
+      "bytes_webp": 40814,
+      "source_crop": [
+        978,
+        514,
+        1374,
+        1020
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "educational_card",
+      "gameplay": true,
+      "bible_reference": "Gênesis 3:15",
+      "text_area_normalized": [
+        0.08,
+        0.52,
+        0.84,
+        0.41
+      ],
+      "notes": "Inserir texto em HTML/CSS; não gravar versículos no sprite.",
+      "content_bounds": [
+        10,
+        20,
+        375,
+        492
+      ],
+      "source_reference": "originais/06_educational_cards_atlas.png"
+    },
+    {
+      "id": "feeding.bite_01",
+      "categoria": "animations/feeding",
+      "nome": "Aproximação e mordida 1/6",
+      "path": "assets/animations/feeding/bite_01.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12366,
+      "source_crop": [
+        0,
+        0,
+        296,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "bite",
+      "frame": 1,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        42,
+        240,
+        208
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.bite_02",
+      "categoria": "animations/feeding",
+      "nome": "Aproximação e mordida 2/6",
+      "path": "assets/animations/feeding/bite_02.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12312,
+      "source_crop": [
+        296,
+        0,
+        591,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "bite",
+      "frame": 2,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        43,
+        240,
+        208
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.bite_03",
+      "categoria": "animations/feeding",
+      "nome": "Aproximação e mordida 3/6",
+      "path": "assets/animations/feeding/bite_03.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12964,
+      "source_crop": [
+        591,
+        0,
+        887,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "bite",
+      "frame": 3,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        43,
+        240,
+        208
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.bite_04",
+      "categoria": "animations/feeding",
+      "nome": "Aproximação e mordida 4/6",
+      "path": "assets/animations/feeding/bite_04.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 14500,
+      "source_crop": [
+        887,
+        0,
+        1183,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "bite",
+      "frame": 4,
+      "orientation": "right",
+      "content_bounds": [
+        15,
+        38,
+        239,
+        217
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.bite_05",
+      "categoria": "animations/feeding",
+      "nome": "Aproximação e mordida 5/6",
+      "path": "assets/animations/feeding/bite_05.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 13776,
+      "source_crop": [
+        1183,
+        0,
+        1478,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "bite",
+      "frame": 5,
+      "orientation": "right",
+      "content_bounds": [
+        15,
+        42,
+        238,
+        217
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.bite_06",
+      "categoria": "animations/feeding",
+      "nome": "Aproximação e mordida 6/6",
+      "path": "assets/animations/feeding/bite_06.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12308,
+      "source_crop": [
+        1478,
+        0,
+        1774,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "bite",
+      "frame": 6,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        44,
+        240,
+        208
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.chew_01",
+      "categoria": "animations/feeding",
+      "nome": "Mastigação estilizada e deglutição 1/6",
+      "path": "assets/animations/feeding/chew_01.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12076,
+      "source_crop": [
+        0,
+        296,
+        296,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "chew",
+      "frame": 1,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        43,
+        239,
+        210
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.chew_02",
+      "categoria": "animations/feeding",
+      "nome": "Mastigação estilizada e deglutição 2/6",
+      "path": "assets/animations/feeding/chew_02.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12386,
+      "source_crop": [
+        296,
+        296,
+        591,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "chew",
+      "frame": 2,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        44,
+        243,
+        210
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.chew_03",
+      "categoria": "animations/feeding",
+      "nome": "Mastigação estilizada e deglutição 3/6",
+      "path": "assets/animations/feeding/chew_03.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12420,
+      "source_crop": [
+        591,
+        296,
+        887,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "chew",
+      "frame": 3,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        44,
+        239,
+        211
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.chew_04",
+      "categoria": "animations/feeding",
+      "nome": "Mastigação estilizada e deglutição 4/6",
+      "path": "assets/animations/feeding/chew_04.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12150,
+      "source_crop": [
+        887,
+        296,
+        1183,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "chew",
+      "frame": 4,
+      "orientation": "right",
+      "content_bounds": [
+        15,
+        43,
+        239,
+        211
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.chew_05",
+      "categoria": "animations/feeding",
+      "nome": "Mastigação estilizada e deglutição 5/6",
+      "path": "assets/animations/feeding/chew_05.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12096,
+      "source_crop": [
+        1183,
+        296,
+        1478,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "chew",
+      "frame": 5,
+      "orientation": "right",
+      "content_bounds": [
+        15,
+        44,
+        238,
+        211
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.chew_06",
+      "categoria": "animations/feeding",
+      "nome": "Mastigação estilizada e deglutição 6/6",
+      "path": "assets/animations/feeding/chew_06.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12226,
+      "source_crop": [
+        1478,
+        296,
+        1774,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "chew",
+      "frame": 6,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        43,
+        239,
+        211
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.happy_01",
+      "categoria": "animations/feeding",
+      "nome": "Satisfação 1/6",
+      "path": "assets/animations/feeding/happy_01.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12502,
+      "source_crop": [
+        0,
+        591,
+        296,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "happy",
+      "frame": 1,
+      "orientation": "right",
+      "content_bounds": [
+        17,
+        47,
+        239,
+        213
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.happy_02",
+      "categoria": "animations/feeding",
+      "nome": "Satisfação 2/6",
+      "path": "assets/animations/feeding/happy_02.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12632,
+      "source_crop": [
+        296,
+        591,
+        591,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "happy",
+      "frame": 2,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        45,
+        239,
+        213
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.happy_03",
+      "categoria": "animations/feeding",
+      "nome": "Satisfação 3/6",
+      "path": "assets/animations/feeding/happy_03.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 13046,
+      "source_crop": [
+        591,
+        591,
+        887,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "happy",
+      "frame": 3,
+      "orientation": "right",
+      "content_bounds": [
+        17,
+        42,
+        239,
+        213
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.happy_04",
+      "categoria": "animations/feeding",
+      "nome": "Satisfação 4/6",
+      "path": "assets/animations/feeding/happy_04.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12144,
+      "source_crop": [
+        887,
+        591,
+        1183,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "happy",
+      "frame": 4,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        45,
+        239,
+        213
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.happy_05",
+      "categoria": "animations/feeding",
+      "nome": "Satisfação 5/6",
+      "path": "assets/animations/feeding/happy_05.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12976,
+      "source_crop": [
+        1183,
+        591,
+        1478,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "happy",
+      "frame": 5,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        44,
+        238,
+        213
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "feeding.happy_06",
+      "categoria": "animations/feeding",
+      "nome": "Satisfação 6/6",
+      "path": "assets/animations/feeding/happy_06.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 12614,
+      "source_crop": [
+        1478,
+        591,
+        1774,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "happy",
+      "frame": 6,
+      "orientation": "right",
+      "content_bounds": [
+        16,
+        47,
+        241,
+        213
+      ],
+      "source_reference": "originais/07_feeding_atlas.png"
+    },
+    {
+      "id": "vfx.spawn_01",
+      "categoria": "animations/vfx",
+      "nome": "Surgimento da fruta 1/6",
+      "path": "assets/animations/vfx/spawn_01.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 4202,
+      "source_crop": [
+        0,
+        0,
+        296,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "spawn",
+      "frame": 1,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        103,
+        102,
+        178,
+        175
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.spawn_02",
+      "categoria": "animations/vfx",
+      "nome": "Surgimento da fruta 2/6",
+      "path": "assets/animations/vfx/spawn_02.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 10544,
+      "source_crop": [
+        296,
+        0,
+        591,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "spawn",
+      "frame": 2,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        68,
+        76,
+        204,
+        205
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.spawn_03",
+      "categoria": "animations/vfx",
+      "nome": "Surgimento da fruta 3/6",
+      "path": "assets/animations/vfx/spawn_03.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 20066,
+      "source_crop": [
+        591,
+        0,
+        887,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "spawn",
+      "frame": 3,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        29,
+        43,
+        230,
+        239
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.spawn_04",
+      "categoria": "animations/vfx",
+      "nome": "Surgimento da fruta 4/6",
+      "path": "assets/animations/vfx/spawn_04.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 24646,
+      "source_crop": [
+        887,
+        0,
+        1183,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "spawn",
+      "frame": 4,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        11,
+        28,
+        246,
+        247
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.spawn_05",
+      "categoria": "animations/vfx",
+      "nome": "Surgimento da fruta 5/6",
+      "path": "assets/animations/vfx/spawn_05.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 26140,
+      "source_crop": [
+        1183,
+        0,
+        1478,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "spawn",
+      "frame": 5,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        8,
+        15,
+        243,
+        247
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.spawn_06",
+      "categoria": "animations/vfx",
+      "nome": "Surgimento da fruta 6/6",
+      "path": "assets/animations/vfx/spawn_06.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 3188,
+      "source_crop": [
+        1478,
+        0,
+        1774,
+        296
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "spawn",
+      "frame": 6,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        64,
+        65,
+        184,
+        209
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.collect_01",
+      "categoria": "animations/vfx",
+      "nome": "Coleta 1/6",
+      "path": "assets/animations/vfx/collect_01.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 7850,
+      "source_crop": [
+        0,
+        296,
+        296,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "collect",
+      "frame": 1,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        97,
+        79,
+        193,
+        174
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.collect_02",
+      "categoria": "animations/vfx",
+      "nome": "Coleta 2/6",
+      "path": "assets/animations/vfx/collect_02.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 21436,
+      "source_crop": [
+        296,
+        296,
+        591,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "collect",
+      "frame": 2,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        47,
+        41,
+        217,
+        205
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.collect_03",
+      "categoria": "animations/vfx",
+      "nome": "Coleta 3/6",
+      "path": "assets/animations/vfx/collect_03.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 31160,
+      "source_crop": [
+        591,
+        296,
+        887,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "collect",
+      "frame": 3,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        10,
+        9,
+        242,
+        234
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.collect_04",
+      "categoria": "animations/vfx",
+      "nome": "Coleta 4/6",
+      "path": "assets/animations/vfx/collect_04.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 27362,
+      "source_crop": [
+        887,
+        296,
+        1183,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "collect",
+      "frame": 4,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        27,
+        34,
+        226,
+        206
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.collect_05",
+      "categoria": "animations/vfx",
+      "nome": "Coleta 5/6",
+      "path": "assets/animations/vfx/collect_05.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 19028,
+      "source_crop": [
+        1183,
+        296,
+        1478,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "collect",
+      "frame": 5,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        50,
+        62,
+        209,
+        181
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.collect_06",
+      "categoria": "animations/vfx",
+      "nome": "Coleta 6/6",
+      "path": "assets/animations/vfx/collect_06.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 2160,
+      "source_crop": [
+        1478,
+        296,
+        1774,
+        591
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "collect",
+      "frame": 6,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        67,
+        96,
+        172,
+        150
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.growth_01",
+      "categoria": "animations/vfx",
+      "nome": "Pulso de crescimento 1/6",
+      "path": "assets/animations/vfx/growth_01.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 6262,
+      "source_crop": [
+        0,
+        591,
+        296,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "growth",
+      "frame": 1,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        89,
+        73,
+        189,
+        171
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.growth_02",
+      "categoria": "animations/vfx",
+      "nome": "Pulso de crescimento 2/6",
+      "path": "assets/animations/vfx/growth_02.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 13952,
+      "source_crop": [
+        296,
+        591,
+        591,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "growth",
+      "frame": 2,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        48,
+        39,
+        218,
+        205
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.growth_03",
+      "categoria": "animations/vfx",
+      "nome": "Pulso de crescimento 3/6",
+      "path": "assets/animations/vfx/growth_03.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 22758,
+      "source_crop": [
+        591,
+        591,
+        887,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "growth",
+      "frame": 3,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        15,
+        12,
+        242,
+        236
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.growth_04",
+      "categoria": "animations/vfx",
+      "nome": "Pulso de crescimento 4/6",
+      "path": "assets/animations/vfx/growth_04.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 24276,
+      "source_crop": [
+        887,
+        591,
+        1183,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "growth",
+      "frame": 4,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        9,
+        8,
+        248,
+        242
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.growth_05",
+      "categoria": "animations/vfx",
+      "nome": "Pulso de crescimento 5/6",
+      "path": "assets/animations/vfx/growth_05.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 22290,
+      "source_crop": [
+        1183,
+        591,
+        1478,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "growth",
+      "frame": 5,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        7,
+        8,
+        245,
+        242
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    },
+    {
+      "id": "vfx.growth_06",
+      "categoria": "animations/vfx",
+      "nome": "Pulso de crescimento 6/6",
+      "path": "assets/animations/vfx/growth_06.webp",
+      "width": 256,
+      "height": 256,
+      "alpha": true,
+      "bytes_webp": 15590,
+      "source_crop": [
+        1478,
+        591,
+        1774,
+        887
+      ],
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "role": "animation_frame",
+      "gameplay": true,
+      "sequence": "growth",
+      "frame": 6,
+      "notes": "Halo suavizado nas bordas; controlar opacidade final no Canvas.",
+      "content_bounds": [
+        26,
+        41,
+        208,
+        211
+      ],
+      "source_reference": "originais/07_vfx_atlas.png"
+    }
+  ],
+  "atlases": [
+    {
+      "id": "feeding",
+      "path": "assets/atlases/feeding.webp",
+      "width": 1536,
+      "height": 768,
+      "tile_width": 256,
+      "tile_height": 256,
+      "columns": 6,
+      "rows": 3,
+      "frames": {
+        "feeding.bite_01": {
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.bite_02": {
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.bite_03": {
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.bite_04": {
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.bite_05": {
+          "x": 1024,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.bite_06": {
+          "x": 1280,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.chew_01": {
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.chew_02": {
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.chew_03": {
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.chew_04": {
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.chew_05": {
+          "x": 1024,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.chew_06": {
+          "x": 1280,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.happy_01": {
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.happy_02": {
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.happy_03": {
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.happy_04": {
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.happy_05": {
+          "x": 1024,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "feeding.happy_06": {
+          "x": 1280,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      },
+      "gameplay": true,
+      "bytes_webp": 216480
+    },
+    {
+      "id": "vfx",
+      "path": "assets/atlases/vfx.webp",
+      "width": 1536,
+      "height": 768,
+      "tile_width": 256,
+      "tile_height": 256,
+      "columns": 6,
+      "rows": 3,
+      "frames": {
+        "vfx.spawn_01": {
+          "x": 0,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.spawn_02": {
+          "x": 256,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.spawn_03": {
+          "x": 512,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.spawn_04": {
+          "x": 768,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.spawn_05": {
+          "x": 1024,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.spawn_06": {
+          "x": 1280,
+          "y": 0,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.collect_01": {
+          "x": 0,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.collect_02": {
+          "x": 256,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.collect_03": {
+          "x": 512,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.collect_04": {
+          "x": 768,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.collect_05": {
+          "x": 1024,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.collect_06": {
+          "x": 1280,
+          "y": 256,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.growth_01": {
+          "x": 0,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.growth_02": {
+          "x": 256,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.growth_03": {
+          "x": 512,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.growth_04": {
+          "x": 768,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.growth_05": {
+          "x": 1024,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        },
+        "vfx.growth_06": {
+          "x": 1280,
+          "y": 512,
+          "width": 256,
+          "height": 256
+        }
+      },
+      "gameplay": true,
+      "bytes_webp": 296490
+    }
+  ],
+  "animations": {
+    "feeding.bite": {
+      "atlas": "feeding",
+      "frames": [
+        "feeding.bite_01",
+        "feeding.bite_02",
+        "feeding.bite_03",
+        "feeding.bite_04",
+        "feeding.bite_05",
+        "feeding.bite_06"
+      ],
+      "duration_ms": 300,
+      "frame_duration_ms": 50.0,
+      "loop": false,
+      "gameplay": true,
+      "fade_last_frame": false
+    },
+    "feeding.chew": {
+      "atlas": "feeding",
+      "frames": [
+        "feeding.chew_01",
+        "feeding.chew_02",
+        "feeding.chew_03",
+        "feeding.chew_04",
+        "feeding.chew_05",
+        "feeding.chew_06"
+      ],
+      "duration_ms": 400,
+      "frame_duration_ms": 66.67,
+      "loop": false,
+      "gameplay": true,
+      "fade_last_frame": false
+    },
+    "feeding.happy": {
+      "atlas": "feeding",
+      "frames": [
+        "feeding.happy_01",
+        "feeding.happy_02",
+        "feeding.happy_03",
+        "feeding.happy_04",
+        "feeding.happy_05",
+        "feeding.happy_06"
+      ],
+      "duration_ms": 400,
+      "frame_duration_ms": 66.67,
+      "loop": false,
+      "gameplay": true,
+      "fade_last_frame": false
+    },
+    "vfx.spawn": {
+      "atlas": "vfx",
+      "frames": [
+        "vfx.spawn_01",
+        "vfx.spawn_02",
+        "vfx.spawn_03",
+        "vfx.spawn_04",
+        "vfx.spawn_05",
+        "vfx.spawn_06"
+      ],
+      "duration_ms": 400,
+      "frame_duration_ms": 66.67,
+      "loop": false,
+      "gameplay": true,
+      "fade_last_frame": true
+    },
+    "vfx.collect": {
+      "atlas": "vfx",
+      "frames": [
+        "vfx.collect_01",
+        "vfx.collect_02",
+        "vfx.collect_03",
+        "vfx.collect_04",
+        "vfx.collect_05",
+        "vfx.collect_06"
+      ],
+      "duration_ms": 300,
+      "frame_duration_ms": 50.0,
+      "loop": false,
+      "gameplay": true,
+      "fade_last_frame": true
+    },
+    "vfx.growth": {
+      "atlas": "vfx",
+      "frames": [
+        "vfx.growth_01",
+        "vfx.growth_02",
+        "vfx.growth_03",
+        "vfx.growth_04",
+        "vfx.growth_05",
+        "vfx.growth_06"
+      ],
+      "duration_ms": 400,
+      "frame_duration_ms": 66.67,
+      "loop": false,
+      "gameplay": true,
+      "fade_last_frame": true
+    }
+  },
+  "board": {
+    "background_id": "background.eden_mobile",
+    "reference_resolution": [
+      900,
+      1600
+    ],
+    "aspect_ratio": "9:16",
+    "play_rect_normalized": {
+      "x": 0.167906,
+      "y": 0.208134,
+      "width": 0.667375,
+      "height": 0.687201
+    },
+    "grid": {
+      "columns": 9,
+      "rows": 17
+    },
+    "cell_count": 153,
+    "notes": "Área segura proposta, alinhada aproximadamente ao quadriculado ilustrado. Fixar a proporção do cenário e ajustar limites em teste mobile; não usar pixels absolutos da tela."
+  },
+  "orientation": {
+    "source": "right",
+    "angles_degrees": {
+      "right": 0,
+      "down": 90,
+      "left": 180,
+      "up": 270
+    }
+  },
+  "palette": {
+    "emerald": "#0A7043",
+    "gold": "#D5A333",
+    "ivory": "#FFF3D6",
+    "turquoise": "#16B9C5"
+  },
+  "theological_guidelines": [
+    "Gênesis 1 a 3: criação, provisão, mandato cultural, mandamento, queda e promessa de redenção.",
+    "A cobrinha é uma personagem de arcade, não o herói da narrativa bíblica da queda.",
+    "Nenhuma fruta ou árvore de espécie identificada representa o fruto proibido.",
+    "Pontuação mede desempenho lúdico; respostas corretas registram conclusão de atividades educativas. Nenhuma métrica representa mérito espiritual, nível de fé ou salvação."
+  ]
+}
