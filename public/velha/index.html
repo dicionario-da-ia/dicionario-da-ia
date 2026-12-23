@@ -1,0 +1,65 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jogo da Velha — Galáxia Neon</title>
+
+  <!-- Única exceção de recurso externo: Google Fonts (Orbitron e Rajdhani) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Camadas decorativas de estrelas geradas via JS (box-shadow) -->
+  <div class="stars stars--lenta" aria-hidden="true"></div>
+  <div class="stars stars--rapida" aria-hidden="true"></div>
+
+  <main class="container">
+    <header class="cabecalho">
+      <h1 class="titulo">JOGO DA VELHA — GALÁXIA NEON</h1>
+      <p class="subtitulo">Você é o <span class="azul">Lado Azul (X)</span>. Enfrente a <span class="vermelho">IA Sombria (O)</span>.</p>
+    </header>
+
+    <!-- Placar da sessão -->
+    <section class="placar" aria-label="Placar da partida">
+      <div class="placar-item placar-item--azul">
+        <span class="placar-valor" id="placar-jogador">0</span>
+        <span class="placar-rotulo">Vitórias Azuis</span>
+      </div>
+      <div class="placar-item placar-item--empate">
+        <span class="placar-valor" id="placar-empates">0</span>
+        <span class="placar-rotulo">Empates</span>
+      </div>
+      <div class="placar-item placar-item--vermelho">
+        <span class="placar-valor" id="placar-ia">0</span>
+        <span class="placar-rotulo">Vitórias da IA</span>
+      </div>
+    </section>
+
+    <!-- Tabuleiro desenhado em Canvas -->
+    <section class="area-tabuleiro">
+      <canvas
+        id="tabuleiro"
+        aria-label="Tabuleiro do jogo da velha. Use o mouse ou o toque para jogar."
+        role="img"
+      ></canvas>
+      <p class="mensagem" id="mensagem" role="status" aria-live="polite">Sua vez, Jedi. Clique em uma célula.</p>
+    </section>
+
+    <footer class="rodape-acoes">
+      <button type="button" id="btn-nova" class="btn-neon" aria-label="Iniciar nova partida">
+        Nova Partida
+      </button>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

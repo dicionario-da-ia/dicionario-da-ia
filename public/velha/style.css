@@ -1,0 +1,271 @@
+/* style.css */
+
+/* ============================================================
+   RESET E VARIÁVEIS DE TEMA (Star Wars futurista / neon)
+   ============================================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --fundo: #05060f;
+  --azul-neon: #00f0ff;
+  --vermelho-neon: #ff2d55;
+  --dourado-neon: #ffd700;
+  --texto: #e8ecff;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: radial-gradient(ellipse at 50% 0%, #0b1030 0%, var(--fundo) 60%);
+  color: var(--texto);
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  overflow-x: hidden;
+  /* Evita scroll/zoom acidental em gestos de toque */
+  touch-action: manipulation;
+}
+
+/* ============================================================
+   ESTRELAS DE FUNDO (geradas via JS com box-shadow)
+   Duas camadas com cintilação sutil e custo de CPU baixo
+   (apenas animação de opacidade, sem reflow).
+   ============================================================ */
+.stars {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  background: transparent;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stars--lenta {
+  animation: cintilar 6s ease-in-out infinite alternate;
+}
+
+.stars--rapida {
+  animation: cintilar 3.5s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes cintilar {
+  from { opacity: 0.35; }
+  to   { opacity: 0.9; }
+}
+
+/* ============================================================
+   LAYOUT PRINCIPAL (Flexbox + Grid no placar)
+   ============================================================ */
+.container {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.5rem 1rem;
+}
+
+.cabecalho {
+  text-align: center;
+}
+
+.titulo {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.3rem, 5vw, 2.4rem);
+  letter-spacing: 0.12em;
+  color: var(--dourado-neon);
+  text-shadow:
+    0 0 8px rgba(255, 215, 0, 0.8),
+    0 0 24px rgba(255, 215, 0, 0.45);
+}
+
+.subtitulo {
+  margin-top: 0.4rem;
+  font-size: clamp(0.95rem, 3vw, 1.15rem);
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.azul {
+  color: var(--azul-neon);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+}
+
+.vermelho {
+  color: var(--vermelho-neon);
+  text-shadow: 0 0 8px rgba(255, 45, 85, 0.7);
+}
+
+/* Placar em CSS Grid: 3 colunas */
+.placar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(90px, 1fr));
+  gap: 0.75rem;
+  width: min(92vw, 480px);
+}
+
+.placar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  border-radius: 10px;
+  background: rgba(10, 14, 35, 0.65);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.12) inset;
+}
+
+.placar-valor {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.placar-rotulo {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.placar-item--azul .placar-valor {
+  color: var(--azul-neon);
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+}
+
+.placar-item--vermelho .placar-valor {
+  color: var(--vermelho-neon);
+  text-shadow: 0 0 10px rgba(255, 45, 85, 0.8);
+}
+
+.placar-item--empate .placar-valor {
+  color: var(--dourado-neon);
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+}
+
+/* Área do tabuleiro: largura fluida, sempre quadrada */
+.area-tabuleiro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(92vw, 480px);
+}
+
+#tabuleiro {
+  width: 100%;
+  aspect-ratio: 1 / 1; /* mantém proporção quadrada em qualquer viewport */
+  display: block;
+  border: 2px solid rgba(255, 215, 0, 0.55);
+  border-radius: 14px;
+  background: rgba(5, 8, 22, 0.85);
+  box-shadow:
+    0 0 18px rgba(0, 240, 255, 0.18),
+    0 0 34px rgba(255, 45, 85, 0.10),
+    0 0 60px rgba(255, 215, 0, 0.08);
+  cursor: pointer;
+  /* Impede scroll/zoom durante o toque no tabuleiro */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mensagem {
+  font-family: 'Rajdhani', 'Segoe UI', sans-serif;
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  font-weight: 700;
+  text-align: center;
+  min-height: 1.6em;
+  color: var(--dourado-neon);
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+  transition: opacity 0.3s ease;
+}
+
+/* Botão neon com brilho pulsante sutil */
+.btn-neon {
+  font-family: 'Orbitron', 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--azul-neon);
+  background: transparent;
+  border: 2px solid var(--azul-neon);
+  border-radius: 10px;
+  padding: 0.85rem 2rem; /* alvo de toque confortável (>= 44px) */
+  min-height: 48px;
+  min-width: 180px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), 0 0 24px rgba(0, 240, 255, 0.15);
+  transition: transform 0.15s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  animation: pulso-botao 2.4s ease-in-out infinite;
+}
+
+.btn-neon:hover,
+.btn-neon:focus-visible {
+  background: rgba(0, 240, 255, 0.12);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.6), 0 0 40px rgba(0, 240, 255, 0.25);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.btn-neon:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+@keyframes pulso-botao {
+  0%, 100% { box-shadow: 0 0 12px rgba(0, 240, 255, 0.35), 0 0 24px rgba(0, 240, 255, 0.15); }
+  50%      { box-shadow: 0 0 20px rgba(0, 240, 255, 0.55), 0 0 40px rgba(0, 240, 255, 0.25); }
+}
+
+/* ============================================================
+   RESPONSIVIDADE
+   - Celular (<480px): placar e botão abaixo do tabuleiro
+     (ordem já é natural no fluxo; apenas compactamos).
+   - Tablet (480–1024px): largura intermediária.
+   - Desktop (>1024px): tabuleiro um pouco maior.
+   ============================================================ */
+@media (max-width: 479px) {
+  .container {
+    gap: 0.9rem;
+    padding: 1rem 0.75rem;
+  }
+
+  .placar {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+  }
+
+  .placar-valor {
+    font-size: 1.2rem;
+  }
+
+  .placar-rotulo {
+    font-size: 0.68rem;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 1024px) {
+  .area-tabuleiro,
+  .placar {
+    width: min(80vw, 480px);
+  }
+}
+
+@media (min-width: 1025px) {
+  .area-tabuleiro,
+  .placar {
+    width: min(60vw, 520px);
+  }
+}
