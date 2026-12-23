@@ -1,459 +1,407 @@
-/* script.js */
-// ============================================================
-// JOGO DA VELHA — GALÁXIA NEON
-// Vanilla ES6+, tudo encapsulado em IIFE (sem globais).
-// ============================================================
-(function () {
+// script.js — Lógica do Jogo da Velha (Galáxia Neon): Canvas, IA minimax e interação.
+(() => {
   'use strict';
 
-  // ------------------------------------------------------------
-  // CONSTANTES DE TEMA E DO TABULEIRO
-  // ------------------------------------------------------------
-  const CORES = {
-    azul: '#00f0ff',
-    vermelho: '#ff2d55',
-    dourado: '#ffd700',
-    grade: 'rgba(255, 215, 0, 0.55)',
-  };
+  // ---------------------------------------------------------------------------
+  // Constantes
+  // ---------------------------------------------------------------------------
 
-  // As 8 combinações de vitória: 3 linhas, 3 colunas, 2 diagonais
+  // As 8 combinações de vitória: 3 linhas, 3 colunas e 2 diagonais (índices 0-8).
   const LINHAS_VITORIA = [
     [0, 1, 2], [3, 4, 5], [6, 7, 8], // linhas
     [0, 3, 6], [1, 4, 7], [2, 5, 8], // colunas
     [0, 4, 8], [2, 4, 6],             // diagonais
   ];
 
-  const HUMANO = 'X';
-  const IA = 'O';
+  const CORES = {
+    azul: '#00f0ff',
+    vermelho: '#ff2d55',
+    dourado: '#ffd700',
+    grade: 'rgba(0, 240, 255, 0.55)',
+  };
 
-  // ------------------------------------------------------------
-  // ESTADO DO JOGO
-  // ------------------------------------------------------------
-  let tabuleiro = Array(9).fill(null); // 9 células: null | 'X' | 'O'
-  let fimDeJogo = false;               // bloqueia cliques após vitória/empate
-  let vezDaIA = false;                 // ignora cliques enquanto a IA "pensa"
-  let linhaVencedora = null;           // índice [a,b,c] da trinca vencedora
-  let vencedor = null;                 // 'X' | 'O' | 'empate' | null
-  let celulaPressionada = -1;          // feedback visual de toque
-  let placar = { jogador: 0, ia: 0, empates: 0 };
+  // ---------------------------------------------------------------------------
+  // Referências de DOM e estado do jogo
+  // ---------------------------------------------------------------------------
 
-  // ------------------------------------------------------------
-  // REFERÊNCIAS DE DOM
-  // ------------------------------------------------------------
   const canvas = document.getElementById('tabuleiro');
   const ctx = canvas.getContext('2d');
-  const elMensagem = document.getElementById('mensagem');
-  const elPlacarJogador = document.getElementById('placar-jogador');
-  const elPlacarIA = document.getElementById('placar-ia');
-  const elPlacarEmpates = document.getElementById('placar-empates');
-  const btnNova = document.getElementById('btn-nova');
+  const mensagemEl = document.getElementById('mensagem');
+  const botaoNova = document.getElementById('nova-partida');
+  const elJogador = document.getElementById('pontos-jogador');
+  const elIa = document.getElementById('pontos-ia');
+  const elEmpate = document.getElementById('pontos-empate');
 
-  // ------------------------------------------------------------
-  // ESTRELAS DE FUNDO (geradas via box-shadow, custo baixo)
-  // ------------------------------------------------------------
-  function gerarEstrelas() {
-    const criarCamada = (seletor, qtd, maxTamanho) => {
-      const el = document.querySelector(seletor);
-      const sombras = [];
-      for (let i = 0; i < qtd; i++) {
-        const x = Math.floor(Math.random() * 100); // vw
-        const y = Math.floor(Math.random() * 100); // vh
-        const t = Math.random() < 0.85 ? 1 : 2;    // maioria 1px, poucas 2px
-        sombras.push(`${x}vw ${y}vh 0 ${t}px rgba(255,255,255,${(0.4 + Math.random() * 0.6).toFixed(2)})`);
-      }
-      el.style.boxShadow = sombras.join(', ');
-    };
-    criarCamada('.stars--lenta', 90, 2);
-    criarCamada('.stars--rapida', 50, 1);
-  }
+  const estado = {
+    tabuleiro: Array(9).fill(null), // 'X' | 'O' | null
+    fim: false,          // partida encerrada? (bloqueia cliques)
+    linhaVencedora: null, // array com os 3 índices vencedores (ou null)
+    pulsando: false,      // animação de brilho da linha vencedora ativa?
+    iaPensando: false,    // IA aguardando o atraso artificial?
+  };
 
-  // ------------------------------------------------------------
-  // CANVAS: DIMENSÕES COM devicePixelRatio (nitidez em telas HiDPI)
-  // ------------------------------------------------------------
-  let tamanhoLogico = 0; // lado do tabuleiro em pixels CSS
+  // Placar da sessão (em memória; não precisa de persistência entre recargas).
+  const placar = { jogador: 0, ia: 0, empates: 0 };
 
-  function redimensionarCanvas() {
-    const dpr = window.devicePixelRatio || 1;
-    const larguraCSS = canvas.clientWidth; // largura real renderizada via CSS
-    if (larguraCSS === 0) return;
+  // Flash visual da célula tocada (feedback tátil), com timestamp de expiração.
+  let flash = { indice: -1, ate: 0 };
 
-    canvas.width = Math.round(larguraCSS * dpr);
-    canvas.height = Math.round(larguraCSS * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // escala lógica para nítidez
-    tamanhoLogico = larguraCSS;
-    agendarRedesenho();
-  }
+  // ---------------------------------------------------------------------------
+  // Utilidades de regra do jogo
+  // ---------------------------------------------------------------------------
 
-  // Debounce: evita recalcular a cada pixel de resize
-  let timerResize = null;
-  window.addEventListener('resize', function () {
-    clearTimeout(timerResize);
-    timerResize = setTimeout(redimensionarCanvas, 150);
-  });
-
-  // ------------------------------------------------------------
-  // DESENHO NO CANVAS (redesenha sob demanda via requestAnimationFrame)
-  // ------------------------------------------------------------
-  let redesenhoPendente = false;
-
-  function agendarRedesenho() {
-    if (redesenhoPendente) return;
-    redesenhoPendente = true;
-    requestAnimationFrame(function () {
-      redesenhoPendente = false;
-      desenhar();
-    });
-  }
-
-  function centroCelula(indice) {
-    const c = indice % 3;
-    const l = Math.floor(indice / 3);
-    const cel = tamanhoLogico / 3;
-    return { x: c * cel + cel / 2, y: l * cel + cel / 2 };
-  }
-
-  function desenharX(cx, cy, raio) {
-    ctx.save();
-    ctx.strokeStyle = CORES.azul;
-    ctx.lineWidth = Math.max(3, raio * 0.22);
-    ctx.lineCap = 'round';
-    ctx.shadowColor = CORES.azul;
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.moveTo(cx - raio, cy - raio);
-    ctx.lineTo(cx + raio, cy + raio);
-    ctx.moveTo(cx + raio, cy - raio);
-    ctx.lineTo(cx - raio, cy + raio);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function desenharO(cx, cy, raio) {
-    ctx.save();
-    ctx.strokeStyle = CORES.vermelho;
-    ctx.lineWidth = Math.max(3, raio * 0.22);
-    ctx.shadowColor = CORES.vermelho;
-    ctx.shadowBlur = 14;
-    ctx.beginPath();
-    ctx.arc(cx, cy, raio, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function desenharBrilhoCelula(indice, cor) {
-    const c = indice % 3;
-    const l = Math.floor(indice / 3);
-    const cel = tamanhoLogico / 3;
-    ctx.save();
-    ctx.fillStyle = cor;
-    ctx.fillRect(c * cel + 3, l * cel + 3, cel - 6, cel - 6);
-    ctx.restore();
-  }
-
-  function desenharGrade() {
-    const t = tamanhoLogico;
-    const passo = t / 3;
-    ctx.save();
-    ctx.strokeStyle = CORES.grade;
-    ctx.lineWidth = 2;
-    ctx.shadowColor = CORES.dourado;
-    ctx.shadowBlur = 8;
-    for (let i = 1; i < 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(passo * i, t * 0.06);
-      ctx.lineTo(passo * i, t * 0.94);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(t * 0.06, passo * i);
-      ctx.lineTo(t * 0.94, passo * i);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // Linha vencedora com brilho pulsante (alpha varia com o tempo)
-  function desenharLinhaVencedora(alphaPulso) {
-    if (!linhaVencedora) return;
-    const inicio = centroCelula(linhaVencedora[0]);
-    const fim = centroCelula(linhaVencedora[2]);
-    ctx.save();
-    ctx.strokeStyle = CORES.dourado;
-    ctx.globalAlpha = 0.55 + 0.45 * alphaPulso;
-    ctx.lineWidth = Math.max(5, tamanhoLogico * 0.02);
-    ctx.lineCap = 'round';
-    ctx.shadowColor = CORES.dourado;
-    ctx.shadowBlur = 18 + 14 * alphaPulso;
-    ctx.beginPath();
-    ctx.moveTo(inicio.x, inicio.y);
-    ctx.lineTo(fim.x, fim.y);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function desenhar() {
-    if (tamanhoLogico === 0) return;
-    ctx.clearRect(0, 0, tamanhoLogico, tamanhoLogico);
-    desenharGrade();
-
-    // Feedback de célula pressionada (toque/clique)
-    if (celulaPressionada >= 0 && tabuleiro[celulaPressionada] === null && !fimDeJogo) {
-      desenharBrilhoCelula(celulaPressionada, 'rgba(0, 240, 255, 0.12)');
-    }
-
-    // Peças
-    for (let i = 0; i < 9; i++) {
-      if (tabuleiro[i] === null) continue;
-      const { x, y } = centroCelula(i);
-      const raio = tamanhoLogico / 3 * 0.26;
-      if (tabuleiro[i] === HUMANO) desenharX(x, y, raio);
-      else desenharO(x, y, raio);
-    }
-
-    // Linha vencedora (pulso controlado pelo loop de animação)
-    if (linhaVencedora) {
-      const pulso = 0.5 + 0.5 * Math.sin(performance.now() / 300);
-      desenharLinhaVencedora(pulso);
-    }
-  }
-
-  // Loop de animação ativo SOMENTE quando há linha vencedora (brilho pulsante).
-  // Fora isso, o redesenho acontece apenas sob demanda (sem loop ocioso).
-  let animacaoAtiva = false;
-
-  function iniciarAnimacaoVitoria() {
-    if (animacaoAtiva) return;
-    animacaoAtiva = true;
-    (function loop() {
-      if (!animacaoAtiva) return; // para quando a partida reinicia
-      desenhar();
-      requestAnimationFrame(loop);
-    })();
-  }
-
-  function pararAnimacaoVitoria() {
-    animacaoAtiva = false;
-  }
-
-  // ------------------------------------------------------------
-  // DETECÇÃO DE VITÓRIA / EMPATE
-  // ------------------------------------------------------------
-  function avaliarTabuleiro(board) {
+  /**
+   * Verifica o resultado de um tabuleiro.
+   * @returns {'X'|'O'|'EMPATE'|null} null = partida em andamento.
+   */
+  function verificarResultado(tab) {
     for (const linha of LINHAS_VITORIA) {
       const [a, b, c] = linha;
-      if (board[a] !== null && board[a] === board[b] && board[a] === board[c]) {
-        return { vencedor: board[a], linha };
+      if (tab[a] && tab[a] === tab[b] && tab[a] === tab[c]) {
+        return { vencedor: tab[a], linha };
       }
     }
-    if (board.every((v) => v !== null)) {
-      return { vencedor: 'empate', linha: null };
-    }
-    return { vencedor: null, linha: null };
+    if (tab.every((v) => v !== null)) return { vencedor: 'EMPATE', linha: null };
+    return null;
   }
 
-  // ------------------------------------------------------------
-  // IA: MINIMAX COM PODA ALFA-BETA
-  //
-  // - A IA ('O') é a maximizadora; o humano ('X') é o minimizador.
-  // - Pontuação favorece vitórias rápidas e penaliza vitórias tardias:
-  //     vitória da IA: 10 - profundidade
-  //     vitória humana: profundidade - 10
-  //     empate: 0
-  // - A poda alfa-beta descarta ramos que não podem alterar o resultado,
-  //   tornando a busca instantânea no tabuleiro 3x3.
-  // ------------------------------------------------------------
-  function minimax(board, jogador, alfa, beta, profundidade) {
-    const resultado = avaliarTabuleiro(board);
+  /** Índices das células vazias. */
+  function celulasVazias(tab) {
+    const v = [];
+    for (let i = 0; i < 9; i++) if (tab[i] === null) v.push(i);
+    return v;
+  }
 
-    if (resultado.vencedor === IA) return 10 - profundidade;
-    if (resultado.vencedor === HUMANO) return profundidade - 10;
-    if (resultado.vencedor === 'empate') return 0;
+  // ---------------------------------------------------------------------------
+  // IA: minimax com poda alfa-beta
+  // ---------------------------------------------------------------------------
 
-    if (jogador === IA) {
-      // Nodo maximizador (IA tenta maximizar)
+  /**
+   * Minimax com poda alfa-beta.
+   * Pontos de vista: 'O' (IA) maximiza, 'X' (jogador) minimiza.
+   * `profundidade` é somada/subtraída para que vitórias mais rápidas
+   * valham mais que vitórias tardias (e derrotas tardias sejam preferidas).
+   */
+  function minimax(tab, jogador, alfa, beta, profundidade) {
+    const res = verificarResultado(tab);
+    if (res) {
+      if (res.vencedor === 'O') return 10 - profundidade; // IA venceu
+      if (res.vencedor === 'X') return profundidade - 10; // jogador venceu
+      return 0; // empate
+    }
+
+    if (jogador === 'O') {
+      // Camada MAX (IA): busca o maior valor possível.
       let melhor = -Infinity;
-      for (let i = 0; i < 9; i++) {
-        if (board[i] !== null) continue;
-        board[i] = IA;
-        melhor = Math.max(melhor, minimax(board, HUMANO, alfa, beta, profundidade + 1));
-        board[i] = null;
+      for (const i of celulasVazias(tab)) {
+        tab[i] = 'O';
+        melhor = Math.max(melhor, minimax(tab, 'X', alfa, beta, profundidade + 1));
+        tab[i] = null;
         alfa = Math.max(alfa, melhor);
-        if (beta <= alfa) break; // poda beta: o humano nunca deixará este ramo acontecer
+        if (beta <= alfa) break; // poda beta: o jogador nunca deixará chegar aqui
       }
       return melhor;
-    } else {
-      // Nodo minimizador (humano tenta minimizar o score da IA)
-      let pior = Infinity;
-      for (let i = 0; i < 9; i++) {
-        if (board[i] !== null) continue;
-        board[i] = HUMANO;
-        pior = Math.min(pior, minimax(board, IA, alfa, beta, profundidade + 1));
-        board[i] = null;
-        beta = Math.min(beta, pior);
-        if (beta <= alfa) break; // poda alfa: a IA nunca escolherá este ramo
-      }
-      return pior;
     }
+
+    // Camada MIN (jogador): busca o menor valor possível.
+    let pior = Infinity;
+    for (const i of celulasVazias(tab)) {
+      tab[i] = 'X';
+      pior = Math.min(pior, minimax(tab, 'O', alfa, beta, profundidade + 1));
+      tab[i] = null;
+      beta = Math.min(beta, pior);
+      if (beta <= alfa) break; // poda alfa: a IA nunca deixará chegar aqui
+    }
+    return pior;
   }
 
-  // Escolhe o lance da IA com "justiça controlada":
-  // - Nunca ignora a própria vitória imediata.
-  // - Nunca permite lance que entregue vitória imediata ao adversário.
-  // - ~20% de chance de jogar um lance alternativo seguro (não ótimo).
+  /**
+   * Escolhe o lance da IA com "justiça" controlada:
+   * 1. Sempre toma vitória imediata própria (se existir).
+   * 2. Sempre bloqueia vitória imediata do adversário (se existir).
+   * 3. Com ~20% de chance, joga um lance alternativo válido (falha proposital).
+   * 4. Caso contrário, joga o lance ótimo segundo o minimax.
+   */
   function escolherLanceIA() {
-    const livres = [];
-    for (let i = 0; i < 9; i++) if (tabuleiro[i] === null) livres.push(i);
-    if (livres.length === 0) return -1;
+    const vazias = celulasVazias(estado.tabuleiro);
+    if (vazias.length === 0) return -1;
 
-    // Avalia cada lance raiz com minimax completo
-    const avaliados = livres.map((m) => {
-      tabuleiro[m] = IA;
-      const score = minimax(tabuleiro, HUMANO, -Infinity, Infinity, 1);
-      tabuleiro[m] = null;
-      return { lance: m, score };
-    });
-
-    const melhorScore = Math.max(...avaliados.map((a) => a.score));
-
-    // 1) Vitória imediata disponível (score = 10 - 1 = 9): sempre jogar
-    if (melhorScore === 9) {
-      return avaliados.find((a) => a.score === 9).lance;
+    // 1) Vitória própria imediata (não pode ser ignorada).
+    for (const i of vazias) {
+      estado.tabuleiro[i] = 'O';
+      const ganho = verificarResultado(estado.tabuleiro);
+      estado.tabuleiro[i] = null;
+      if (ganho && ganho.vencedor === 'O') return i;
     }
 
-    // 2) Lances "seguros": score >= 0 (não entrega vitória ao humano)
-    const seguros = avaliados.filter((a) => a.score >= 0);
-
-    // 3) Aleatoriedade controlada (~20%) entre lances seguros
-    if (seguros.length > 1 && Math.random() < 0.2) {
-      return seguros[Math.floor(Math.random() * seguros.length)].lance;
+    // 2) Bloqueio de vitória imediata do adversário (não pode ser ignorado).
+    for (const i of vazias) {
+      estado.tabuleiro[i] = 'X';
+      const perigo = verificarResultado(estado.tabuleiro);
+      estado.tabuleiro[i] = null;
+      if (perigo && perigo.vencedor === 'X') return i;
     }
 
-    // 4) Lance ótimo (pode haver empates técnicos; escolhe o primeiro ótimo)
-    return avaliados.find((a) => a.score === melhorScore).lance;
-  }
-
-  // ------------------------------------------------------------
-  // FLUXO DE JOGO
-  // ------------------------------------------------------------
-  function atualizarPlacar() {
-    elPlacarJogador.textContent = String(placar.jogador);
-    elPlacarIA.textContent = String(placar.ia);
-    elPlacarEmpates.textContent = String(placar.empates);
-  }
-
-  function finalizarPartida(resultado) {
-    fimDeJogo = true;
-    vezDaIA = false;
-    linhaVencedora = resultado.linha;
-    vencedor = resultado.vencedor;
-
-    if (resultado.vencedor === HUMANO) {
-      placar.jogador++;
-      elMensagem.textContent = 'Vitória do Lado Azul!';
-    } else if (resultado.vencedor === IA) {
-      placar.ia++;
-      elMensagem.textContent = 'A IA Venceu!';
-    } else {
-      placar.empates++;
-      elMensagem.textContent = 'Empate!';
+    // 3) Aleatoriedade controlada (~20%) para dificultar leitura sem ser injusto.
+    if (Math.random() < 0.2) {
+      return vazias[Math.floor(Math.random() * vazias.length)];
     }
 
-    atualizarPlacar();
-    if (linhaVencedora) iniciarAnimacaoVitoria(); // pulso dourado ativo
-    else agendarRedesenho();
-  }
-
-  function jogadaHumano(indice) {
-    // Validação: índices válidos, célula livre, jogo ativo, vez do humano
-    if (fimDeJogo || vezDaIA) return;
-    if (!Number.isInteger(indice) || indice < 0 || indice > 8) return;
-    if (tabuleiro[indice] !== null) return;
-
-    tabuleiro[indice] = HUMANO;
-    celulaPressionada = -1;
-
-    const resultado = avaliarTabuleiro(tabuleiro);
-    if (resultado.vencedor) {
-      finalizarPartida(resultado);
-      return;
-    }
-
-    // Vez da IA com atraso artificial (300–600 ms) sem travar a interface
-    vezDaIA = true;
-    elMensagem.textContent = 'A IA Sombria está calculando...';
-    agendarRedesenho();
-
-    const atraso = 300 + Math.random() * 300;
-    setTimeout(function () {
-      if (fimDeJogo) return; // proteção: partida reiniciada durante o atraso
-      const lance = escolherLanceIA();
-      if (lance === -1) return;
-      tabuleiro[lance] = IA;
-      vezDaIA = false;
-
-      const res = avaliarTabuleiro(tabuleiro);
-      if (res.vencedor) {
-        finalizarPartida(res);
-      } else {
-        elMensagem.textContent = 'Sua vez, Jedi. Clique em uma célula.';
-        agendarRedesenho();
+    // 4) Lance ótimo via minimax com poda alfa-beta.
+    let melhorValor = -Infinity;
+    let melhorLance = vazias[0];
+    for (const i of vazias) {
+      estado.tabuleiro[i] = 'O';
+      const valor = minimax(estado.tabuleiro, 'X', -Infinity, Infinity, 1);
+      estado.tabuleiro[i] = null;
+      if (valor > melhorValor) {
+        melhorValor = valor;
+        melhorLance = i;
       }
+    }
+    return melhorLance;
+  }
+
+  /** Agenda a jogada da IA com atraso artificial (300–600 ms) sem travar a UI. */
+  function jogadaIA() {
+    estado.iaPensando = true;
+    setMensagem('A IA está calculando…', '');
+    const atraso = 300 + Math.random() * 300;
+    setTimeout(() => {
+      estado.iaPensando = false;
+      const lance = escolherLanceIA();
+      if (lance < 0) return; // segurança: não deve ocorrer
+      estado.tabuleiro[lance] = 'O';
+      processarFim();
+      if (!estado.fim) setMensagem('Sua vez, Jedi!', '');
+      desenhar(performance.now());
     }, atraso);
   }
 
-  function novaPartida() {
-    tabuleiro = Array(9).fill(null);
-    fimDeJogo = false;
-    vezDaIA = false;
-    linhaVencedora = null;
-    vencedor = null;
-    celulaPressionada = -1;
-    pararAnimacaoVitoria();
-    elMensagem.textContent = 'Sua vez, Jedi. Clique em uma célula.';
-    agendarRedesenho();
+  // ---------------------------------------------------------------------------
+  // Fluxo da partida
+  // ---------------------------------------------------------------------------
+
+  function setMensagem(texto, cls) {
+    mensagemEl.textContent = texto;
+    mensagemEl.className = 'mensagem' + (cls ? ' ' + cls : '');
   }
 
-  // ------------------------------------------------------------
-  // ENTRADA: POINTER EVENTS (unifica mouse e toque)
-  // ------------------------------------------------------------
-  function indicePeloPonto(evento) {
-    const ret = canvas.getBoundingClientRect();
-    const x = evento.clientX - ret.left;
-    const y = evento.clientY - ret.top;
-    const cel = ret.width / 3;
-    const coluna = Math.floor(x / cel);
-    const linha = Math.floor(y / cel);
-    // Ignora cliques fora do tabuleiro (bordas arredondadas/margens)
-    if (coluna < 0 || coluna > 2 || linha < 0 || linha > 2) return -1;
-    return linha * 3 + coluna;
+  function atualizarPlacar() {
+    elJogador.textContent = String(placar.jogador);
+    elIa.textContent = String(placar.ia);
+    elEmpate.textContent = String(placar.empates);
   }
 
-  canvas.addEventListener('pointerdown', function (evento) {
-    evento.preventDefault(); // evita seleção/scroll acidental
-    const indice = indicePeloPonto(evento);
-    if (indice === -1) return;
-    celulaPressionada = indice; // feedback visual de toque
-    agendarRedesenho();
-    jogadaHumano(indice);
-  });
+  /** Checa vitória/empate após cada jogada; encerra a partida se necessário. */
+  function processarFim() {
+    const res = verificarResultado(estado.tabuleiro);
+    if (!res) return;
 
-  canvas.addEventListener('pointerup', function () {
-    if (celulaPressionada !== -1) {
-      celulaPressionada = -1;
-      agendarRedesenho();
+    estado.fim = true;
+    estado.linhaVencedora = res.linha;
+
+    if (res.vencedor === 'EMPATE') {
+      placar.empates++;
+      setMensagem('Empate!', 'mensagem-empate');
+      estado.linhaVencedora = null;
+      estado.pulsando = false;
+    } else if (res.vencedor === 'X') {
+      placar.jogador++;
+      setMensagem('Vitória do Lado Azul!', '');
+      estado.pulsando = true; // ativa brilho pulsante (loop rAF apenas agora)
+    } else {
+      placar.ia++;
+      setMensagem('A IA Venceu!', 'mensagem-ia');
+      estado.pulsando = true;
     }
+    atualizarPlacar();
+  }
+
+  /** Reinicia o tabuleiro sem recarregar a página. */
+  function novaPartida() {
+    estado.tabuleiro.fill(null);
+    estado.fim = false;
+    estado.linhaVencedora = null;
+    estado.pulsando = false;
+    estado.iaPensando = false;
+    flash = { indice: -1, ate: 0 };
+    setMensagem('Sua vez, Jedi! Clique em uma célula.', '');
+    desenhar(performance.now());
+  }
+
+  /** Jogada do jogador (X), com validações de índice/turno/célula ocupada. */
+  function jogadaJogador(indice) {
+    if (estado.fim || estado.iaPensando) return;
+    if (!Number.isInteger(indice) || indice < 0 || indice > 8) return;
+    if (estado.tabuleiro[indice] !== null) return;
+
+    estado.tabuleiro[indice] = 'X';
+    processarFim();
+    if (!estado.fim) jogadaIA();
+    desenhar(performance.now());
+  }
+
+  // ---------------------------------------------------------------------------
+  // Canvas: dimensionamento (devicePixelRatio) e desenho sob demanda
+  // ---------------------------------------------------------------------------
+
+  let ladoCss = 0; // lado do tabuleiro em pixels CSS
+
+  /**
+   * Ajusta o backing store do Canvas ao tamanho CSS atual, usando
+   * devicePixelRatio para nitidez em telas de alta densidade.
+   */
+  function ajustarCanvas() {
+    const ret = canvas.getBoundingClientRect();
+    ladoCss = Math.max(180, Math.min(ret.width, ret.height));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(ladoCss * dpr);
+    canvas.height = Math.round(ladoCss * dpr);
+    // Escala do contexto para trabalhar em coordenadas CSS.
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    desenhar(performance.now());
+  }
+
+  /** Desenha uma marca 'X' neon. */
+  function desenharX(cx, cy, r) {
+    ctx.strokeStyle = CORES.azul;
+    ctx.shadowColor = CORES.azul;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = Math.max(3, r * 0.22);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - r, cy - r);
+    ctx.lineTo(cx + r, cy + r);
+    ctx.moveTo(cx + r, cy - r);
+    ctx.lineTo(cx - r, cy + r);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  /** Desenha uma marca 'O' neon. */
+  function desenharO(cx, cy, r) {
+    ctx.strokeStyle = CORES.vermelho;
+    ctx.shadowColor = CORES.vermelho;
+    ctx.shadowBlur = 14;
+    ctx.lineWidth = Math.max(3, r * 0.22);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  /**
+   * Renderiza o tabuleiro. É chamada sob demanda (jogadas, resize, fim de jogo).
+   * O único loop contínuo de rAF acontece quando há linha vencedora pulsando
+   * (estado.pulsando), encerrando assim que a partida reinicia — sem CPU ociosa.
+   */
+  function desenhar(t) {
+    if (ladoCss <= 0) return;
+    const c = ladoCss / 3; // lado de cada célula
+    const agora = t || performance.now();
+
+    ctx.clearRect(0, 0, ladoCss, ladoCss);
+
+    // Grade neon (2 linhas verticais + 2 horizontais).
+    ctx.strokeStyle = CORES.grade;
+    ctx.shadowColor = CORES.azul;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 2; i++) {
+      const p = c * i;
+      ctx.beginPath();
+      ctx.moveTo(p, c * 0.12);
+      ctx.lineTo(p, c * 2.88);
+      ctx.moveTo(c * 0.12, p);
+      ctx.lineTo(c * 2.88, p);
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    // Marcas (X e O) e flash da célula tocada.
+    for (let i = 0; i < 9; i++) {
+      const col = i % 3;
+      const lin = Math.floor(i / 3);
+      const cx = c * col + c / 2;
+      const cy = c * lin + c / 2;
+
+      if (flash.indice === i && agora < flash.ate) {
+        // Feedback visual dourado no toque (desaparece sozinho após 250 ms).
+        ctx.fillStyle = 'rgba(255, 215, 0, 0.18)';
+        ctx.fillRect(c * col + 3, c * lin + 3, c - 6, c - 6);
+      }
+
+      const valor = estado.tabuleiro[i];
+      if (valor === 'X') desenharX(cx, cy, c * 0.26);
+      else if (valor === 'O') desenharO(cx, cy, c * 0.26);
+    }
+
+    // Linha vencedora dourada com brilho pulsante (alpha senoidal).
+    if (estado.linhaVencedora) {
+      const pulso = 0.6 + 0.4 * Math.sin(agora / 180);
+      const [a, , z] = estado.linhaVencedora;
+      const centro = (idx) => ({
+        x: c * (idx % 3) + c / 2,
+        y: c * Math.floor(idx / 3) + c / 2,
+      });
+      const pa = centro(a);
+      const pz = centro(z);
+      ctx.strokeStyle = CORES.dourado;
+      ctx.shadowColor = CORES.dourado;
+      ctx.shadowBlur = 18 * pulso;
+      ctx.globalAlpha = pulso;
+      ctx.lineWidth = Math.max(4, c * 0.09);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pa.x, pa.y);
+      ctx.lineTo(pz.x, pz.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+    }
+
+    // Mantém o loop de animação apenas enquanto a linha vencedora pulsa.
+    if (estado.pulsando) requestAnimationFrame(desenhar);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Eventos: Pointer Events (mouse + toque unificados) e resize com debounce
+  // ---------------------------------------------------------------------------
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); // evita seleção de texto/scroll acidental
+    const ret = canvas.getBoundingClientRect();
+    // Converte coordenadas do ponteiro para o índice da célula (0-8).
+    const coluna = Math.floor(((e.clientX - ret.left) / ret.width) * 3);
+    const linha = Math.floor(((e.clientY - ret.top) / ret.height) * 3);
+    if (coluna < 0 || coluna > 2 || linha < 0 || linha > 2) return; // clique fora
+    const indice = linha * 3 + coluna;
+
+    if (!estado.fim && !estado.iaPensando && estado.tabuleiro[indice] === null) {
+      // Flash de feedback no toque (expira em 250 ms; redesenha ao expirar).
+      flash = { indice, ate: performance.now() + 250 };
+      setTimeout(() => {
+        if (flash.indice === indice) flash = { indice: -1, ate: 0 };
+        desenhar(performance.now());
+      }, 260);
+    }
+
+    jogadaJogador(indice);
   });
 
-  canvas.addEventListener('pointercancel', function () {
-    celulaPressionada = -1;
-    agendarRedesenho();
+  botaoNova.addEventListener('click', novaPartida);
+
+  // Resize com debounce de 150 ms para reposicionar/redesenhar sem excesso.
+  let timerResize = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(timerResize);
+    timerResize = setTimeout(ajustarCanvas, 150);
   });
 
-  btnNova.addEventListener('click', novaPartida);
-
-  // ------------------------------------------------------------
-  // INICIALIZAÇÃO
-  // ------------------------------------------------------------
-  gerarEstrelas();
-  redimensionarCanvas();
-  atualizarPlacar();
+  // ---------------------------------------------------------------------------
+  // Inicialização
+  // ---------------------------------------------------------------------------
+  novaPartida();
+  ajustarCanvas();
 })();

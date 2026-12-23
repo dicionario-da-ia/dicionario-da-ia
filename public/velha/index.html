@@ -1,9 +1,8 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jogo da Velha — Galáxia Neon</title>
 
   <!-- Única exceção de recurso externo: Google Fonts (Orbitron e Rajdhani) -->
@@ -15,51 +14,47 @@
   />
 
   <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <!-- Camadas decorativas de estrelas geradas via JS (box-shadow) -->
-  <div class="stars stars--lenta" aria-hidden="true"></div>
-  <div class="stars stars--rapida" aria-hidden="true"></div>
+  <!-- Camadas decorativas de estrelas animadas (CSS puro, baixo custo de CPU) -->
+  <div class="estrelas estrelas-1" aria-hidden="true"></div>
+  <div class="estrelas estrelas-2" aria-hidden="true"></div>
 
-  <main class="container">
-    <header class="cabecalho">
-      <h1 class="titulo">JOGO DA VELHA — GALÁXIA NEON</h1>
-      <p class="subtitulo">Você é o <span class="azul">Lado Azul (X)</span>. Enfrente a <span class="vermelho">IA Sombria (O)</span>.</p>
-    </header>
+  <main class="jogo">
+    <h1 class="titulo">Jogo da Velha — Galáxia Neon</h1>
+    <p class="subtitulo">Você (X) contra a IA (O) — o Lado Azul começa!</p>
 
-    <!-- Placar da sessão -->
-    <section class="placar" aria-label="Placar da partida">
-      <div class="placar-item placar-item--azul">
-        <span class="placar-valor" id="placar-jogador">0</span>
-        <span class="placar-rotulo">Vitórias Azuis</span>
-      </div>
-      <div class="placar-item placar-item--empate">
-        <span class="placar-valor" id="placar-empates">0</span>
-        <span class="placar-rotulo">Empates</span>
-      </div>
-      <div class="placar-item placar-item--vermelho">
-        <span class="placar-valor" id="placar-ia">0</span>
-        <span class="placar-rotulo">Vitórias da IA</span>
-      </div>
-    </section>
+    <!-- Mensagem de status da partida (aria-live para leitores de tela) -->
+    <p id="mensagem" class="mensagem" aria-live="polite">Sua vez, Jedi! Clique em uma célula.</p>
 
-    <!-- Tabuleiro desenhado em Canvas -->
-    <section class="area-tabuleiro">
+    <div class="tabuleiro-area">
       <canvas
         id="tabuleiro"
-        aria-label="Tabuleiro do jogo da velha. Use o mouse ou o toque para jogar."
+        aria-label="Tabuleiro do jogo da velha. Use o mouse ou toque para jogar."
         role="img"
       ></canvas>
-      <p class="mensagem" id="mensagem" role="status" aria-live="polite">Sua vez, Jedi. Clique em uma célula.</p>
+    </div>
+
+    <!-- Placar persistente durante a sessão -->
+    <section class="painel" aria-label="Placar da partida">
+      <div class="placar-item placar-jogador">
+        <span class="placar-rotulo">Vitórias (X)</span>
+        <span id="pontos-jogador" class="placar-valor">0</span>
+      </div>
+      <div class="placar-item placar-empate">
+        <span class="placar-rotulo">Empates</span>
+        <span id="pontos-empate" class="placar-valor">0</span>
+      </div>
+      <div class="placar-item placar-ia">
+        <span class="placar-rotulo">Vitórias IA (O)</span>
+        <span id="pontos-ia" class="placar-valor">0</span>
+      </div>
     </section>
 
-    <footer class="rodape-acoes">
-      <button type="button" id="btn-nova" class="btn-neon" aria-label="Iniciar nova partida">
-        Nova Partida
-      </button>
-    </footer>
+    <button id="nova-partida" type="button" class="botao-neon">
+      Nova Partida
+    </button>
   </main>
-
-  <script src="script.js"></script>
 </body>
 </html>
